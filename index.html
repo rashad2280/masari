@@ -356,6 +356,27 @@ input[type="date"].inp,input[type="month"].inp{display:flex;align-items:center;t
 .key.t.del{font-size:24px;color:var(--ink2)}
 .lock .link-btn{color:var(--brand-ink);font-weight:700;font-size:14px;padding:6px 10px}
 .appbar-end{display:flex;gap:8px}
+.hero.owed{background:
+    radial-gradient(110% 90% at 100% 0%,rgba(0,184,148,.5),transparent 55%),
+    radial-gradient(90% 90% at 0% 100%,rgba(122,120,255,.3),transparent 60%),
+    linear-gradient(155deg,#0f2526,#143f3b);}
+.score-card{display:flex;align-items:center;gap:16px;width:100%;text-align:start}
+.gauge{position:relative;width:124px;height:70px;flex:none}
+.gauge svg{width:124px;height:70px;display:block;overflow:visible}
+.gauge .g-num{position:absolute;inset-inline:0;bottom:-2px;text-align:center;font-size:32px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.score-tx{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.score-tx .grade{font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px}
+.sdelta{font-size:13px;font-weight:700;color:var(--ink2)}
+.av.ltr{font-weight:800;font-size:18px;color:var(--brand-ink);background:var(--brand-soft)}
+.factor{padding:12px 0}
+.factor + .factor{border-top:1px solid var(--line)}
+.factor .fh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+.factor .fh b{font-size:15.5px}
+.factor .fh span{font-weight:700;font-variant-numeric:tabular-nums}
+.factor p{margin:6px 0 0;font-size:13.5px;color:var(--ink2)}
+.factor .tip{color:var(--brand-ink);font-weight:600}
+.track i.brand{background:var(--brand)}
+.track i.inc{background:var(--s-inc)}
 .fade-in{animation:fade .28s ease}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -375,7 +396,7 @@ input[type="date"].inp,input[type="month"].inp{display:flex;align-items:center;t
    All data lives in this device's localStorage. Nothing leaves the phone.
    ===================================================================== */
 const KEY = 'masari.v1';
-const APP_VERSION = '1.2.1';
+const APP_VERSION = '1.3.0';
 
 /* ---------- i18n ---------- */
 const I18N = {
@@ -432,12 +453,26 @@ ar:{
   forgotQ:'ما في طريقة ترجّع الرمز. بتقدر تمسح كل البيانات وتبلّش من جديد، وبعدها ترجّع نسخة احتياطية من الإعدادات. تمسح؟',
   pinNote:'القفل بيمنع حدا يفتح التطبيق. ملفات النسخ الاحتياطية مش مقفولة — خليها بمكان خاص.', pinUnsupported:'هالمتصفح ما بيدعم القفل',
   acc_goal:'هدف توفير', acc_hishtalmut:'كيرن هشتلموت', acc_gemel:'كوبات جيمل', acc_pension:'تقاعد (פנסיה)', acc_invest:'استثمارات',
-  liquid:'متاح', longTerm:'طويل المدى', secGoals:'أهداف وتوفير متاح', secLong:'تقاعد، جيمل وهشتلموت',
+  liquid:'متاح', longTerm:'طويل المدى', secGoals:'أهداف وتوفير', allMoney:'كل مصاريك وتوفيرك', secLong:'تقاعد، جيمل وهشتلموت',
   addAccount:'إضافة صندوق (تقاعد / جيمل / هشتلموت)', newAccount:'صندوق جديد', editAccount:'تعديل الصندوق',
   curBalance:'الرصيد الحالي', asOf:'بتاريخ', updateBal:'تحديث الرصيد', updatedAt:d=>`محدّث لـ ${d}`, sinceLast:'عن التحديث السابق',
   accHint:'انسخ الرصيد من تطبيق شركة الاستثمار. ما بينحسب بمصاري الشهر، بس بمجموع التوفير.', accNamePh:'مثلاً: صندوق التقاعد',
   picLiquid:'توفير متاح', picLong:'تقاعد، جيمل وهشتلموت', delAccQ:'تحذف الصندوق؟',
-  importSub:'نسخة احتياطية كاملة، أو ملف أرصدة صناديق', mergeQ:n=>`تضيف أو تحدّث ${n} صناديق بالتوفير؟ باقي البيانات ما رح تتغير.`, merged:'الصناديق تحدّثت ✓',
+  importSub:'نسخة احتياطية كاملة، أو ملف أرصدة صناديق',
+  acc_bank:'حساب البنك', acc_cash:'كاش', acc_deposit:'وديعة', secCash:'مصاري متاحة', addCashAcc:'إضافة حساب بنك / كاش', noCash:'ضيف رصيد البنك والكاش عشان تعرف كم مصاري متاحة معك',
+  cashHint:'الرصيد من تطبيق البنك. إذا بالسالب، حط − قبل الرقم.', cashNamePh:'مثلاً: حساب البنك', picCash:'مصاري متاحة (بنك وكاش)', picGoals:'توفير وأهداف', picOwed:'مصاري إلي عند الناس', picLong2:'تقاعد، جيمل وهشتلموت',
+  myLoans:'قروضي', owedToMe:'مديونين إلي', owedTotal:'مصاري إلي عند الناس', people:n=>n===1?'شخص واحد':`${n} أشخاص`, overdue:'متأخر', returnedSoFar:'رجع لحد هلأ',
+  addOwed:'إضافة دين (حدا مديون إلي)', noOwed:'ما حدا مديون إلك 🙂', noOwedHint:'لما تدين حدا مصاري، سجّله هون وتابع شو رجّع', newOwed:'حدا مديون إلي', editOwed:'تعديل الدين',
+  who:'مين؟', whoPh:'الاسم', lentOn:'إيمتى أعطيته', dueDate:'لإيمتى يرجّع (اختياري)', gotPaid:'رجّعلي', payFrom:n=>`رجعة من ${n}`, dueOn:d=>`يرجّع لـ ${d}`,
+  returnedSec:'رجعوا ✓', delOwedQ:'تحذف الدين؟', owedDone:'رجع كامل 🎉', payments:'الرجعات', lentDate:d=>`من ${d}`,
+  score:'علامتك المالية', scoreSub:'بتتحدّث مع كل تغيير', scoreDelta:d=>`${d>0?'▲':'▼'} ${Math.abs(d)} عن آخر تغيير`, scoreNeed:'ضيف مدخول ومصاريف عشان تطلعلك علامة',
+  scoreNote:'هاي علامة داخلية محسوبة من البيانات بالتطبيق — مش تقييم ائتماني رسمي من البنك.', scoreHow:'كيف بتنحسب العلامة', improveMost:'أكثر إشي بيحسّنها:',
+  grade_excellent:'ممتاز', grade_good:'منيح', grade_fair:'معقول', grade_weak:'بدها تحسين', grade_risk:'خطر',
+  f_save:'نسبة التوفير', f_emerg:'مصاري للطوارئ', f_debt:'عبء الدفعات', f_flow:'ثبات المصاري', f_long:'توفير طويل المدى',
+  fx_save:p=>`بيضلّك ${p}% من المدخول بعد المصاريف (الهدف: 20%)`, fx_emerg:m=>`المصاري المتاحة بتكفّي ${m} شهور مصاريف (الهدف: 6)`,
+  fx_debt:p=>`${p}% من المدخول بيروح لدفعات القروض (منيح: لحد 30%)`, fx_nodebt:'ما عندك دفعات قروض', fx_flow:(k,n)=>`بـ ${k} من آخر ${n} شهور فات أكثر من ما طلع`, fx_long:y=>`التوفير الطويل بيساوي ${y} سنين مدخول (الهدف: 1)`,
+  tip_save:'قلّل المصاريف المتغيّرة أو حط ميزانية للأصناف الكبيرة', tip_emerg:'جمّع مصاري طوارئ بتكفّي 3–6 شهور مصاريف بالبنك أو بوديعة', tip_debt:'سكّر أول القرض اللي فائدته أعلى',
+  tip_flow:'تأكد إنه كل شهر بيفوت أكثر من ما بيطلع', tip_long:'حدّث أرصدة التقاعد والجيمل، وفكّر تودع بجيمل للاستثمار', mergeQ:n=>`تضيف أو تحدّث ${n} صناديق بالتوفير؟ باقي البيانات ما رح تتغير.`, merged:'الصناديق تحدّثت ✓',
 },
 he:{
   app:'הכסף שלי', home:'ראשי', tx:'תנועות', savings:'חיסכון', loans:'הלוואות', settings:'הגדרות', add:'הוספה',
@@ -492,12 +527,26 @@ he:{
   forgotQ:'אין דרך לשחזר את הקוד. אפשר למחוק את כל הנתונים ולהתחיל מחדש, ואז לשחזר גיבוי מההגדרות. למחוק?',
   pinNote:'הנעילה מונעת פתיחה של האפליקציה. קובצי הגיבוי אינם נעולים — שמור אותם במקום פרטי.', pinUnsupported:'הדפדפן לא תומך בנעילה',
   acc_goal:'יעד חיסכון', acc_hishtalmut:'קרן השתלמות', acc_gemel:'קופת גמל', acc_pension:'פנסיה', acc_invest:'השקעות',
-  liquid:'נזיל', longTerm:'לטווח ארוך', secGoals:'יעדים וחיסכון נזיל', secLong:'פנסיה, גמל והשתלמות',
+  liquid:'נזיל', longTerm:'לטווח ארוך', secGoals:'יעדים וחיסכון', allMoney:'סה״כ כסף וחיסכון', secLong:'פנסיה, גמל והשתלמות',
   addAccount:'הוספת קופה (פנסיה / גמל / השתלמות)', newAccount:'קופה חדשה', editAccount:'עריכת קופה',
   curBalance:'יתרה נוכחית', asOf:'נכון לתאריך', updateBal:'עדכון יתרה', updatedAt:d=>`מעודכן ל-${d}`, sinceLast:'מהעדכון הקודם',
   accHint:'העתק את היתרה מהאפליקציה של בית ההשקעות. לא נספר בתזרים החודשי, רק בסך החיסכון.', accNamePh:'לדוגמה: פנסיה מקיפה',
   picLiquid:'חיסכון נזיל', picLong:'פנסיה, גמל והשתלמות', delAccQ:'למחוק את הקופה?',
-  importSub:'גיבוי מלא, או קובץ יתרות של קופות', mergeQ:n=>`להוסיף או לעדכן ${n} קופות בחיסכון? שאר הנתונים לא ישתנו.`, merged:'הקופות עודכנו ✓',
+  importSub:'גיבוי מלא, או קובץ יתרות של קופות',
+  acc_bank:'חשבון עו״ש', acc_cash:'מזומן', acc_deposit:'פיקדון', secCash:'כסף נזיל', addCashAcc:'הוספת חשבון בנק / מזומן', noCash:'הוסף את היתרה בעו״ש ובמזומן כדי לדעת כמה כסף זמין לך',
+  cashHint:'היתרה מאפליקציית הבנק. אם אתה במינוס, הוסף − לפני המספר.', cashNamePh:'לדוגמה: עו״ש', picCash:'כסף נזיל (עו״ש ומזומן)', picGoals:'חיסכון ויעדים', picOwed:'חייבים לי', picLong2:'פנסיה, גמל והשתלמות',
+  myLoans:'ההלוואות שלי', owedToMe:'חייבים לי', owedTotal:'סה״כ חייבים לי', people:n=>n===1?'אדם אחד':`${n} אנשים`, overdue:'באיחור', returnedSoFar:'הוחזר עד עכשיו',
+  addOwed:'הוספת חוב (מישהו חייב לי)', noOwed:'אף אחד לא חייב לך כסף 🙂', noOwedHint:'כשאתה מלווה כסף למישהו, רשום אותו כאן ועקוב אחרי ההחזרים', newOwed:'מישהו חייב לי', editOwed:'עריכת חוב',
+  who:'מי?', whoPh:'שם', lentOn:'מתי נתתי', dueDate:'עד מתי להחזיר (לא חובה)', gotPaid:'קיבלתי החזר', payFrom:n=>`החזר מ-${n}`, dueOn:d=>`להחזיר עד ${d}`,
+  returnedSec:'הוחזרו ✓', delOwedQ:'למחוק את החוב?', owedDone:'הוחזר במלואו 🎉', payments:'החזרים', lentDate:d=>`מ-${d}`,
+  score:'הציון הפיננסי שלך', scoreSub:'מתעדכן אחרי כל שינוי', scoreDelta:d=>`${d>0?'▲':'▼'} ${Math.abs(d)} מהשינוי האחרון`, scoreNeed:'הוסף הכנסות והוצאות כדי לקבל ציון',
+  scoreNote:'זה ציון פנימי שמחושב מהנתונים באפליקציה — לא דירוג אשראי רשמי של הבנק.', scoreHow:'איך הציון מחושב', improveMost:'הכי כדאי לשפר:',
+  grade_excellent:'מצוין', grade_good:'טוב', grade_fair:'סביר', grade_weak:'דורש שיפור', grade_risk:'בסיכון',
+  f_save:'שיעור חיסכון', f_emerg:'כרית ביטחון', f_debt:'נטל החזרים', f_flow:'יציבות תזרים', f_long:'חיסכון לטווח ארוך',
+  fx_save:p=>`נשאר לך ${p}% מההכנסה אחרי ההוצאות (יעד: 20%)`, fx_emerg:m=>`הכסף הנזיל מכסה ${m} חודשי הוצאות (יעד: 6)`,
+  fx_debt:p=>`${p}% מההכנסה הולך להחזרי הלוואות (טוב: עד 30%)`, fx_nodebt:'אין לך החזרי הלוואות', fx_flow:(k,n)=>`ב-${k} מתוך ${n} החודשים האחרונים נכנס יותר ממה שיצא`, fx_long:y=>`החיסכון לטווח ארוך שווה ${y} שנות הכנסה (יעד: 1)`,
+  tip_save:'צמצם הוצאות משתנות או הגדר תקציב לקטגוריות הגדולות', tip_emerg:'בנה כרית ביטחון של 3–6 חודשי הוצאות בעו״ש או בפיקדון', tip_debt:'שקול לפרוע קודם את ההלוואה עם הריבית הגבוהה',
+  tip_flow:'וודא שבכל חודש נכנס יותר ממה שיוצא', tip_long:'עדכן יתרות פנסיה וגמל, ושקול הפקדה לגמל להשקעה', mergeQ:n=>`להוסיף או לעדכן ${n} קופות בחיסכון? שאר הנתונים לא ישתנו.`, merged:'הקופות עודכנו ✓',
 }};
 
 /* ---------- Categories ---------- */
@@ -536,8 +585,12 @@ const CATS = {
 };
 const CAT_MAP = Object.fromEntries([...CATS.income,...CATS.expense].map(c=>[c.id,c]));
 const GOAL_EMOJIS = ['🎯','🛟','🏠','🚗','✈️','💍','🎓','👶','💻','🕋','🏖️','📈'];
-const ACC_KINDS = [{id:'goal',e:'🎯'},{id:'hishtalmut',e:'🎓'},{id:'gemel',e:'📊'},{id:'pension',e:'🌅'},{id:'invest',e:'📈'}];
-const isLong = g=>!!g.kind&&g.kind!=='goal';
+const ACC_KINDS = [{id:'goal',e:'🎯'},{id:'bank',e:'🏦'},{id:'cash',e:'💵'},{id:'deposit',e:'🔒'},{id:'hishtalmut',e:'🎓'},{id:'gemel',e:'📊'},{id:'pension',e:'🌅'},{id:'invest',e:'📈'}];
+const CASH_KINDS = new Set(['bank','cash','deposit']);
+const LONG_KINDS = new Set(['hishtalmut','gemel','pension','invest']);
+const isCashAcc = g=>CASH_KINDS.has(g.kind);
+const isLong = g=>LONG_KINDS.has(g.kind);
+const isSnap = g=>isCashAcc(g)||isLong(g);   // accounts whose balance is entered, not built from deposits
 const LOAN_KINDS = [{id:'mortgage',e:'🏦'},{id:'loan',e:'💸'},{id:'car',e:'🚗'},{id:'other',e:'📄'}];
 
 /* ---------- Icons ---------- */
@@ -575,7 +628,7 @@ const sum = (arr,f)=>arr.reduce((a,x)=>a+(f?f(x):x),0);
 function parseAmt(v){
   if(v==null) return NaN;
   let s=String(v).trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
-    .replace(/٫/g,'.').replace(/[\s₪$€]/g,'');
+    .replace(/٫/g,'.').replace(/[\u2212\u2013]/g,'-').replace(/[\s₪$€]/g,'');
   if(s.includes(',')&&s.includes('.')) s=s.replace(/,/g,'');
   else if(s.includes(',')){const parts=s.split(',');s=(parts.length===2&&parts[1].length!==3)?parts.join('.'):parts.join('');}
   s=s.replace(/[^\d.\-]/g,'');
@@ -586,12 +639,12 @@ const amtStr = n=>(n||n===0)&&!isNaN(n)&&n!==''?String(round2(n)):'';
 
 /* ---------- State ---------- */
 const defaults = ()=>({v:1,settings:{lang:'ar',theme:'auto',cur:'₪',lastBackup:null,nagUntil:null,onboarded:false},
-  tx:[],recurring:[],goals:[],loans:[],budgets:{},gen:{}});
+  tx:[],recurring:[],goals:[],loans:[],owed:[],budgets:{},gen:{}});
 function migrate(d){
   const b=defaults();
   return {...b,...d,settings:{...b.settings,...(d.settings||{})},
     tx:Array.isArray(d.tx)?d.tx:[],recurring:Array.isArray(d.recurring)?d.recurring:[],
-    goals:Array.isArray(d.goals)?d.goals:[],loans:Array.isArray(d.loans)?d.loans:[],
+    goals:Array.isArray(d.goals)?d.goals:[],loans:Array.isArray(d.loans)?d.loans:[],owed:Array.isArray(d.owed)?d.owed:[],
     budgets:d.budgets&&typeof d.budgets==='object'?d.budgets:{},gen:d.gen&&typeof d.gen==='object'?d.gen:{}};
 }
 function load(){
@@ -605,7 +658,7 @@ function save(){
   if(!persistAsked&&navigator.storage&&navigator.storage.persist){persistAsked=true;navigator.storage.persist().catch(()=>{});}
 }
 
-const ui = {view:'home',month:curYM(),txFilter:'all',txSeg:'list',showAllCats:false};
+const ui = {view:'home',month:curYM(),txFilter:'all',txSeg:'list',loanSeg:'mine',showAllCats:false};
 
 /* ---------- i18n helpers ---------- */
 const L = ()=>S.settings.lang==='he'?'he':'ar';
@@ -696,11 +749,41 @@ function monthSum(ym){
   }
   return {inc,exp,sav,byCat,left:inc-exp-sav};
 }
-function goalBalance(g){if(isLong(g)) return +g.balance||0;const td=todayISO();return (+g.initial||0)+sum(S.tx.filter(x=>x.type==='saving'&&x.goalId===g.id&&x.date<=td),x=>+x.amount||0);}
+function goalBalance(g){if(isSnap(g)) return +g.balance||0;const td=todayISO();return (+g.initial||0)+sum(S.tx.filter(x=>x.type==='saving'&&x.goalId===g.id&&x.date<=td),x=>+x.amount||0);}
 function generalSavings(){const td=todayISO();const ids=new Set(S.goals.map(g=>g.id));return sum(S.tx.filter(x=>x.type==='saving'&&(!x.goalId||!ids.has(x.goalId))&&x.date<=td),x=>+x.amount||0);}
-function liquidSavings(){return sum(S.goals.filter(g=>!isLong(g)),goalBalance)+generalSavings();}
+function cashTotal(){return sum(S.goals.filter(isCashAcc),goalBalance);}
+function goalsTotal(){return sum(S.goals.filter(g=>!isSnap(g)),goalBalance)+generalSavings();}
+function liquidSavings(){return cashTotal()+goalsTotal();}
 function longSavings(){return sum(S.goals.filter(isLong),goalBalance);}
 function totalSavings(){return liquidSavings()+longSavings();}
+const owedPaid = r=>sum(r.pays||[],p=>+p.a||0);
+const owedLeft = r=>Math.max(0,round2((+r.amount||0)-owedPaid(r)));
+function totalOwed(){return sum(S.owed||[],owedLeft);}
+
+/* ---------- Financial score (0–100), recomputed from the data on every render ---------- */
+const round1 = n=>Math.round(n*10)/10;
+function gradeOf(v){return v>=85?{k:'excellent',c:'var(--good)'}:v>=70?{k:'good',c:'var(--good)'}:v>=55?{k:'fair',c:'var(--warn)'}:v>=40?{k:'weak',c:'#f18a59'}:{k:'risk',c:'var(--crit)'};}
+function finScore(){
+  const cm=curYM();
+  const months=[cm,addMonths(cm,-1),addMonths(cm,-2)].map(ym=>monthSum(ym)).filter(m=>m.inc>0||m.exp>0);
+  if(!months.some(m=>m.inc>0)) return null;
+  const n=months.length,avgInc=sum(months,m=>m.inc)/n,avgExp=sum(months,m=>m.exp)/n;
+  const rate=avgInc>0?(avgInc-avgExp)/avgInc:0;
+  const liq=liquidSavings();const cover=avgExp>0?liq/avgExp:(liq>0?6:0);
+  const debtPay=sum(S.loans.map(loanInfo).filter(i=>i.left>0),i=>i.pmt);const dRatio=avgInc>0?debtPay/avgInc:1;
+  const good=months.filter(m=>m.inc>=m.exp).length;
+  const longR=avgInc>0?longSavings()/(avgInc*12):0;
+  const f=[
+    {k:'save',max:25,p:25*clamp(rate/0.2,0,1),txt:t('fx_save',Math.round(rate*100))},
+    {k:'emerg',max:25,p:25*clamp(cover/6,0,1),txt:t('fx_emerg',Math.max(0,round1(cover)))},
+    {k:'debt',max:20,p:20*clamp((0.6-dRatio)/0.3,0,1),txt:debtPay>0?t('fx_debt',Math.round(dRatio*100)):t('fx_nodebt')},
+    {k:'flow',max:15,p:15*good/n,txt:t('fx_flow',good,n)},
+    {k:'long',max:15,p:15*clamp(longR,0,1),txt:t('fx_long',round1(longR))},
+  ];
+  f.forEach(x=>x.p=round1(x.p));
+  const v=clamp(Math.round(sum(f,x=>x.p)),0,100);
+  return {v,f,g:gradeOf(v)};
+}
 function totalDebt(){return sum(S.loans,l=>loanInfo(l).bal);}
 const goalRule = g=>S.recurring.find(r=>r.type==='saving'&&r.goalId===g.id&&(!r.end||r.end>=curYM()));
 
@@ -765,6 +848,11 @@ function viewHome(){
     <button class="kpi" data-act="goTx" data-f="saving"><span class="lbl"><i class="dot" style="background:var(--s-sav)"></i>${esc(t('saving'))}</span><span class="val">${money(s.sav,{dec:false})}</span>${deltaTxt(s.sav,p.sav)}</button>
   </div>`;
 
+  // financial score
+  const sc=finScore();
+  if(sc){const cur=S.settings.score;if(!cur||cur.v!==sc.v){S.settings.score={v:sc.v,prev:cur?cur.v:null};save();}}
+  out+=scoreCard(sc);
+
   // fixed obligations
   const fx=[['rent',s.byCat.rent||0],['mortgage',s.byCat.mortgage||0],['loan',s.byCat.loan||0]].filter(x=>x[1]>0);
   if(fx.length){
@@ -805,14 +893,14 @@ function viewHome(){
   out+=`<section class="card"><div class="card-h"><h3>${esc(t('trend'))}</h3><small>${esc(t('trendHint'))}</small></div>${trendChart()}</section>`;
 
   // big picture
-  const ts=totalSavings(),td=totalDebt(),lq=liquidSavings(),lg=longSavings();
-  if(S.goals.length||S.loans.length||ts){
+  const td=totalDebt(),cs=cashTotal(),gl=goalsTotal(),lg=longSavings(),ow=totalOwed();
+  if(S.goals.length||S.loans.length||(S.owed||[]).length||gl){
+    const line=(lbl,v,c)=>`<div class="kv"><span>${c?`<i class="dot" style="background:${c}"></i>`:''}${esc(lbl)}</span><b>${money(v,{dec:false})}</b></div>`;
     out+=`<section class="card"><div class="card-h"><h3>${esc(t('picture'))}</h3><small>${esc(t('pictureSub'))}</small></div>
-      ${lg?`<div class="kv"><span><i class="dot" style="background:var(--s-sav)"></i>${esc(t('picLiquid'))}</span><b>${money(lq,{dec:false})}</b></div>
-      <div class="kv"><span><i class="dot" style="background:var(--s-sav)"></i>${esc(t('picLong'))}</span><b>${money(lg,{dec:false})}</b></div>`
-      :`<div class="kv"><span><i class="dot" style="background:var(--s-sav)"></i>${esc(t('totalSav'))}</span><b>${money(ts,{dec:false})}</b></div>`}
+      ${S.goals.some(isCashAcc)?line(t('picCash'),cs,'var(--s-sav)'):''}${gl||S.goals.some(g=>!isSnap(g))?line(t('picGoals'),gl,'var(--s-sav)'):''}
+      ${lg?line(t('picLong2'),lg,'var(--s-sav)'):''}${ow?line(t('picOwed'),ow,'var(--s-inc)'):''}
       <div class="kv"><span><i class="dot" style="background:var(--s-debt)"></i>${esc(t('totalDebt'))}</span><b>${money(-td,{dec:false})}</b></div>
-      <div class="kv total"><span>${esc(t('net'))}</span><b>${money(ts-td,{dec:false})}</b></div></section>`;
+      <div class="kv total"><span>${esc(t('net'))}</span><b>${money(cs+gl+lg+ow-td,{dec:false})}</b></div></section>`;
   }
 
   // recent
@@ -821,6 +909,31 @@ function viewHome(){
   out+=rec.length?`<div class="list">${rec.map(txRow).join('')}</div>`:`<div class="empty"><div class="big">🧾</div><b>${esc(t('noTx'))}</b>${esc(t('noTxHint'))}</div>`;
   out+=`</section></div>`;
   return out;
+}
+
+function scoreCard(sc){
+  if(!sc) return `<section class="card score-card"><div class="gauge">${gaugeSvg(0,'var(--line)')}<div class="g-num" style="color:var(--ink3)">–</div></div><div class="score-tx"><small>${esc(t('score'))}</small><span class="muted" style="font-size:14px">${esc(t('scoreNeed'))}</span></div></section>`;
+  const prev=S.settings.score&&S.settings.score.prev;const d=prev!=null?sc.v-prev:0;
+  const weak=sc.f.slice().sort((a,b)=>(b.max-b.p)-(a.max-a.p))[0];
+  return `<button class="card score-card" data-act="scoreInfo" aria-label="${esc(t('score'))}: ${sc.v}/100, ${esc(t('grade_'+sc.g.k))}">
+    <div class="gauge">${gaugeSvg(sc.v,sc.g.c)}<div class="g-num">${sc.v}</div></div>
+    <div class="score-tx"><small>${esc(t('score'))}</small><span class="grade"><i class="dot" style="background:${sc.g.c}"></i>${esc(t('grade_'+sc.g.k))}</span>
+      ${d?`<span class="sdelta">${esc(t('scoreDelta',d))}</span>`:`<small>${esc(t('scoreSub'))}</small>`}
+      ${weak.max-weak.p>=3?`<small>${esc(t('improveMost'))} <b style="color:var(--ink)">${esc(t('f_'+weak.k))}</b></small>`:''}</div></button>`;
+}
+function gaugeSvg(v,color){
+  const arc='M10 62 A52 52 0 0 1 114 62';
+  return `<svg viewBox="0 0 124 70" aria-hidden="true"><path d="${arc}" fill="none" stroke="var(--card2)" stroke-width="11" stroke-linecap="round"/>
+    ${v>0?`<path d="${arc}" fill="none" stroke="${color}" stroke-width="11" stroke-linecap="round" pathLength="100" stroke-dasharray="${clamp(v,0,100)} 100"/>`:''}</svg>`;
+}
+function scoreSheet(){
+  const sc=finScore();if(!sc) return;
+  openSheet({title:t('scoreHow'),body:()=>`<div class="form">
+    <div class="score-card" style="justify-content:center"><div class="gauge">${gaugeSvg(sc.v,sc.g.c)}<div class="g-num">${sc.v}</div></div>
+      <div class="score-tx" style="flex:none"><span class="grade"><i class="dot" style="background:${sc.g.c}"></i>${esc(t('grade_'+sc.g.k))}</span><small>${esc(t('scoreSub'))}</small></div></div>
+    <div>${sc.f.map(x=>`<div class="factor"><div class="fh"><b>${esc(t('f_'+x.k))}</b><span dir="ltr">${x.p}/${x.max}</span></div>
+      <div class="track"><i class="brand" style="width:${x.p/x.max*100}%"></i></div><p>${esc(x.txt)}</p>${x.p/x.max<0.7?`<p class="tip">💡 ${esc(t('tip_'+x.k))}</p>`:''}</div>`).join('')}</div>
+    <p class="hint" style="margin:0">${esc(t('scoreNote'))}</p></div>`});
 }
 
 function trendWindowEnd(){const d=monthDiff(ui.month,curYM());return (d>=0&&d<=5)?curYM():ui.month;}
@@ -922,17 +1035,30 @@ function viewFixed(){
 }
 
 /* ----- Savings ----- */
+function accRows(list){
+  return `<div class="list">${list.map(g=>{
+    const h=g.hist||[];const prev=h.length>1?h[h.length-2].a:null;const d=prev!=null?(+g.balance||0)-prev:null;
+    const kindL=t('acc_'+g.kind);const sub=[g.name!==kindL?kindL:'',g.asOf?t('updatedAt',shortDate(g.asOf)):''].filter(Boolean).join(' · ');
+    return `<button class="row" data-act="editGoal" data-id="${g.id}" aria-label="${esc(t('editAccount'))}"><span class="av">${g.emoji||(ACC_KINDS.find(k=>k.id===g.kind)||{}).e||'🌅'}</span><span class="row-main"><b>${esc(g.name)}</b><small>${esc(sub)}</small></span>
+      <span style="text-align:end;flex:none"><span class="row-amt">${money(g.balance||0,{dec:false})}</span>${d?`<small style="display:block">${money(d,{sign:true,dec:false})}</small>`:''}</span></button>`;}).join('')}</div>`;
+}
 function viewSavings(){
-  const ts=totalSavings(),lq=liquidSavings(),lg=longSavings();const s=monthSum(curYM());
-  const goals=S.goals.filter(g=>!isLong(g)),accs=S.goals.filter(isLong);
+  const cashAccs=S.goals.filter(isCashAcc),goals=S.goals.filter(g=>!isSnap(g)),longs=S.goals.filter(isLong);
+  const cs=cashTotal(),gl=goalsTotal(),lq=cs+gl,lg=longSavings();const s=monthSum(curYM());
   let out=appbar(t('savings'));
   out+=`<div class="stack fade-in"><section class="hero sav">
-    <div class="hero-top"><span>${esc(t('totalSavings'))}</span>${s.sav?`<span class="hero-chip">${esc(t('thisMonth'))} <bdi dir="ltr">${esc(fmt(s.sav,{sign:true,dec:false}))}</bdi></span>`:''}</div>
-    <div class="hero-amt">${bigMoney(ts)}</div>
+    <div class="hero-top"><span>${esc(cashAccs.length?t('allMoney'):t('totalSavings'))}</span>${s.sav?`<span class="hero-chip">${esc(t('thisMonth'))} <bdi dir="ltr">${esc(fmt(s.sav,{sign:true,dec:false}))}</bdi></span>`:''}</div>
+    <div class="hero-amt">${bigMoney(lq+lg)}</div>
     <div class="hero-stats"><div class="hero-stat"><small>${esc(t('liquid'))}</small><b>${money(lq,{dec:false})}</b></div>
     <div class="hero-stat"><small>${esc(t('longTerm'))}</small><b>${money(lg,{dec:false})}</b></div></div>
   </section>`;
-  out+=`<div class="card-h" style="margin:6px 4px -2px"><h3>${esc(t('secGoals'))}</h3>${lq?`<small>${money(lq,{dec:false})}</small>`:''}</div>`;
+  // 1) liquid money: bank, cash, deposits
+  out+=`<div class="card-h" style="margin:6px 4px -2px"><h3>${esc(t('secCash'))}</h3>${cashAccs.length?`<small>${money(cs,{dec:false})}</small>`:''}</div>`;
+  if(cashAccs.length) out+=`<section class="card">${accRows(cashAccs)}<div class="goal-actions"><button class="btn sm ghost" data-act="updBal">${esc(t('updateBal'))}</button></div></section>`;
+  else out+=`<div class="card empty" style="padding:14px"><div class="big" style="font-size:30px">💵</div>${esc(t('noCash'))}</div>`;
+  out+=`<button class="add-line" data-act="newCash">${ICON.plus}${esc(t('addCashAcc'))}</button>`;
+  // 2) goals
+  out+=`<div class="card-h" style="margin:10px 4px -2px"><h3>${esc(t('secGoals'))}</h3>${gl?`<small>${money(gl,{dec:false})}</small>`:''}</div>`;
   if(!goals.length&&!generalSavings()) out+=`<div class="card empty"><div class="big">🐷</div><b>${esc(t('noGoals'))}</b>${esc(t('noGoalsHint'))}</div>`;
   for(const g of goals){
     const bal=goalBalance(g);const tg=+g.target||0;const rule=goalRule(g);
@@ -948,16 +1074,9 @@ function viewSavings(){
   const gs=generalSavings();
   if(gs) out+=`<section class="card"><div class="goal-head"><span class="av">🐷</span><span class="row-main"><b>${esc(t('general'))}</b></span><b>${money(gs,{dec:false})}</b></div></section>`;
   out+=`<button class="add-line" data-act="newGoal">${ICON.plus}${esc(t('addGoal'))}</button>`;
-  // long-term accounts: pension, gemel, hishtalmut, investments
+  // 3) long-term: pension, gemel, hishtalmut, investments
   out+=`<div class="card-h" style="margin:10px 4px -2px"><h3>${esc(t('secLong'))}</h3>${lg?`<small>${money(lg,{dec:false})}</small>`:''}</div>`;
-  if(accs.length){
-    out+=`<section class="card"><div class="list">${accs.map(g=>{
-      const h=g.hist||[];const prev=h.length>1?h[h.length-2].a:null;const d=prev!=null?(+g.balance||0)-prev:null;
-      const kindL=t('acc_'+g.kind);const sub=[g.name!==kindL?kindL:'',g.asOf?t('updatedAt',shortDate(g.asOf)):''].filter(Boolean).join(' · ');
-      return `<button class="row" data-act="editGoal" data-id="${g.id}" aria-label="${esc(t('editAccount'))}"><span class="av">${g.emoji||'🌅'}</span><span class="row-main"><b>${esc(g.name)}</b><small>${esc(sub)}</small></span>
-        <span style="text-align:end;flex:none"><span class="row-amt">${money(g.balance||0,{dec:false})}</span>${d?`<small style="display:block">${money(d,{sign:true,dec:false})}</small>`:''}</span></button>`;}).join('')}</div>
-      <div class="goal-actions"><button class="btn sm ghost" data-act="updBal">${esc(t('updateBal'))}</button></div></section>`;
-  }
+  if(longs.length) out+=`<section class="card">${accRows(longs)}<div class="goal-actions"><button class="btn sm ghost" data-act="updBal">${esc(t('updateBal'))}</button></div></section>`;
   out+=`<button class="add-line" data-act="newAccount">${ICON.plus}${esc(t('addAccount'))}</button>`;
   const mv=sortTx(S.tx.filter(x=>x.type==='saving')).slice(0,8);
   if(mv.length) out+=`<section class="card"><div class="card-h"><h3>${esc(t('savMoves'))}</h3></div><div class="list">${mv.map(txRow).join('')}</div></section>`;
@@ -970,6 +1089,8 @@ function viewLoans(){
   const debt=sum(infos,x=>x.i.bal);const monthly=sum(infos.filter(x=>x.i.left>0),x=>x.i.pmt);
   const ends=infos.filter(x=>x.i.left>0).map(x=>x.i.endYM).sort();const free=ends.length?ends[ends.length-1]:null;
   let out=appbar(t('loans'));
+  out+=`<div class="seg top" style="margin-bottom:12px"><button class="${ui.loanSeg!=='owed'?'on':''}" data-act="loanSeg" data-v="mine">${esc(t('myLoans'))}</button><button class="${ui.loanSeg==='owed'?'on':''}" data-act="loanSeg" data-v="owed">${esc(t('owedToMe'))}${totalOwed()?` · <bdi dir="ltr">${esc(fmt(totalOwed(),{dec:false}))}</bdi>`:''}</button></div>`;
+  if(ui.loanSeg==='owed') return out+viewOwed();
   out+=`<div class="stack fade-in"><section class="hero debt">
     <div class="hero-top"><span>${esc(t('debtTotal'))}</span>${free?`<span class="hero-chip">${esc(t('debtFree',monthLabel(free)))}</span>`:''}</div>
     <div class="hero-amt">${bigMoney(debt)}</div>
@@ -987,6 +1108,30 @@ function viewLoans(){
       <div class="goal-foot"><span>${esc(t('paidXofY',i.made,i.n))}</span><span>${esc(t('endsAt',monthLabel(i.endYM)))}</span></div></button>`;
   }
   out+=`<button class="add-line" data-act="newLoan">${ICON.plus}${esc(t('addLoan'))}</button>`;
+  return out+`</div>`;
+}
+
+function viewOwed(){
+  const td=todayISO();const list=S.owed||[];
+  const open=list.filter(r=>owedLeft(r)>0).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')),done=list.filter(r=>owedLeft(r)<=0);
+  const total=sum(open,owedLeft),late=sum(open.filter(r=>r.due&&r.due<td),owedLeft),back=sum(list,owedPaid);
+  let out=`<div class="stack fade-in"><section class="hero owed">
+    <div class="hero-top"><span>${esc(t('owedTotal'))}</span>${open.length?`<span class="hero-chip">${esc(t('people',open.length))}</span>`:''}</div>
+    <div class="hero-amt">${bigMoney(total)}</div>
+    <div class="hero-stats"><div class="hero-stat"><small>${late?'⚠️ ':''}${esc(t('overdue'))}</small><b>${money(late,{dec:false})}</b></div>
+    <div class="hero-stat"><small>${esc(t('returnedSoFar'))}</small><b>${money(back,{dec:false})}</b></div></div></section>`;
+  if(!open.length) out+=`<div class="card empty"><div class="big">🤝</div><b>${esc(t('noOwed'))}</b>${esc(t('noOwedHint'))}</div>`;
+  for(const r of open){
+    const left=owedLeft(r),paid=owedPaid(r),isLate=r.due&&r.due<td;
+    const sub=[r.note||'',r.date?t('lentDate',shortDate(r.date)):''].filter(Boolean).join(' · ');
+    out+=`<section class="card"><div class="goal-head"><span class="av ltr">${esc((r.name||'?').trim().charAt(0))}</span><span class="row-main"><b>${esc(r.name)}</b><small>${esc(sub)}</small></span><button class="more" data-act="editOwed" data-id="${r.id}" aria-label="${esc(t('editOwed'))}">${ICON.dots}</button></div>
+      <div class="goal-amt"><b>${money(left)}</b>${paid>0?`<small>${esc(t('of'))} ${money(+r.amount)}</small>`:''}</div>
+      ${paid>0?`<div class="track lg"><i class="inc" style="width:${clamp(paid/(+r.amount)*100,0,100)}%"></i></div>`:''}
+      ${r.due?`<div class="goal-foot"><span>${isLate?`<span class="status warn">⚠️ ${esc(t('overdue'))}</span> · `:''}${esc(t('dueOn',shortDate(r.due)))}</span></div>`:''}
+      <div class="goal-actions"><button class="btn sm" data-act="owedPay" data-id="${r.id}">✓ ${esc(t('gotPaid'))}</button></div></section>`;
+  }
+  out+=`<button class="add-line" data-act="newOwed">${ICON.plus}${esc(t('addOwed'))}</button>`;
+  if(done.length) out+=`<section class="card" style="opacity:.75"><div class="card-h"><h3 style="font-size:15px">${esc(t('returnedSec'))}</h3></div><div class="list">${done.map(r=>`<button class="row" data-act="editOwed" data-id="${r.id}"><span class="av sm ltr">${esc((r.name||'?').trim().charAt(0))}</span><span class="row-main"><b>${esc(r.name)}</b><small>${esc(r.note||'')}</small></span><span class="row-amt">${money(+r.amount,{dec:false})}</span></button>`).join('')}</div></section>`;
   return out+`</div>`;
 }
 
@@ -1095,7 +1240,7 @@ const segS=(key,opts,cur,big)=>`<div class="seg${big?' big':''}">${opts.map(([v,
 const sw=(id,on,label)=>`<label class="switch-row"><span>${esc(label)}</span><span class="switch"><input type="checkbox" id="${id}" ${on?'checked':''}><span></span></span></label>`;
 function defaultDate(){const now=curYM();if(ui.month===now) return todayISO();const d=Math.min(new Date().getDate(),dim(ui.month));return `${ui.month}-${pad(d)}`;}
 function goalChips(cur){
-  return `<div class="cats">${S.goals.filter(g=>!isLong(g)).map(g=>`<button type="button" class="cat ${cur===g.id?'on':''}" data-s="goal" data-v="${g.id}"><span class="e">${g.emoji||'🎯'}</span>${esc(g.name)}</button>`).join('')}
+  return `<div class="cats">${S.goals.filter(g=>!isSnap(g)).map(g=>`<button type="button" class="cat ${cur===g.id?'on':''}" data-s="goal" data-v="${g.id}"><span class="e">${g.emoji||'🎯'}</span>${esc(g.name)}</button>`).join('')}
   <button type="button" class="cat ${!cur?'on':''}" data-s="goal" data-v=""><span class="e">🐷</span>${esc(t('general'))}</button></div>`;
 }
 function catChips(type,cur){
@@ -1209,9 +1354,9 @@ function goalSheet(g,kind){
   openSheet({title:isNew?(kind&&kind!=='goal'?t('newAccount'):t('newGoal')):(long()?t('editAccount'):t('editGoal')),
     body:()=>`<div class="form">
       ${fld(t('type'),`<div class="cats">${ACC_KINDS.map(k=>`<button type="button" class="cat ${st.kind===k.id?'on':''}" data-s="kind" data-v="${k.id}"><span class="e">${k.e}</span>${esc(t('acc_'+k.id))}</button>`).join('')}</div>`)}
-      ${fld(long()?t('loanName'):t('goalName'),`<input class="inp" id="g-name" value="${esc(st.name)}" placeholder="${esc(long()?t('accNamePh'):t('goalNamePh'))}" maxlength="40">`)}
+      ${fld(long()?t('loanName'):t('goalName'),`<input class="inp" id="g-name" value="${esc(st.name)}" placeholder="${esc(long()?(CASH_KINDS.has(st.kind)?t('cashNamePh'):t('accNamePh')):t('goalNamePh'))}" maxlength="40">`)}
       ${long()
-        ?`<div class="two">${fld(t('curBalance'),`<input class="inp" id="g-balance" inputmode="decimal" value="${esc(st.balance)}" placeholder="0" dir="ltr">`)}${fld(t('asOf'),`<input class="inp" type="date" id="g-asof" value="${esc(st.asOf)}">`)}</div><span class="hint">${esc(t('accHint'))}</span>`
+        ?`<div class="two">${fld(t('curBalance'),`<input class="inp" id="g-balance" inputmode="${st.kind==='bank'?'text':'decimal'}" value="${esc(st.balance)}" placeholder="0" dir="ltr">`)}${fld(t('asOf'),`<input class="inp" type="date" id="g-asof" value="${esc(st.asOf)}">`)}</div><span class="hint">${esc(CASH_KINDS.has(st.kind)?t('cashHint'):t('accHint'))}</span>`
         :`${fld(t('icon'),`<div class="emojis">${GOAL_EMOJIS.map(e=>`<button type="button" class="${st.emoji===e?'on':''}" data-s="emoji" data-v="${e}">${e}</button>`).join('')}</div>`)}
       <div class="two">${fld(t('target'),`<input class="inp" id="g-target" inputmode="decimal" value="${esc(st.target)}" placeholder="0" dir="ltr">`)}${fld(t('initial'),`<input class="inp" id="g-initial" inputmode="decimal" value="${esc(st.initial)}" placeholder="0" dir="ltr">`)}</div>
       ${fld(t('monthlyDeposit'),`<input class="inp" id="g-monthly" inputmode="decimal" value="${esc(st.monthly)}" placeholder="0" dir="ltr">`)}`}
@@ -1225,12 +1370,12 @@ function goalSheet(g,kind){
       else if(a==='kind'){const old=ACC_KINDS.find(k=>k.id===st.kind);st.kind=b.dataset.v;if(!st.emoji||(old&&st.emoji===old.e)) st.emoji=(ACC_KINDS.find(k=>k.id===st.kind)||ACC_KINDS[0]).e;err='';api.render();}
       else if(a==='save'&&long()){
         if(!st.name.trim()) st.name=t('acc_'+st.kind);
-        const bal=parseAmt(st.balance);if(!(bal>=0)){err=t('needAmount');return api.render();}
+        const bal=round2(parseAmt(st.balance));if(isNaN(bal)||(bal<0&&st.kind!=='bank')){err=t('needAmount');return api.render();}
         const asOf=/^\d{4}-\d{2}-\d{2}$/.test(st.asOf)?st.asOf:todayISO();
         let acc=g;
         if(isNew){acc={id:uid(),kind:st.kind,name:st.name.trim(),emoji:st.emoji,balance:bal,asOf,hist:[{d:asOf,a:bal}]};S.goals.push(acc);}
         else{
-          if(!isLong(acc)){ // converting a liquid goal: stop its monthly auto-deposit
+          if(!isSnap(acc)){ // converting a deposit-based goal: stop its monthly auto-deposit
             const r=goalRule(acc);if(r){r.end=addMonths(curYM(),-1);const cm=curYM();S.tx=S.tx.filter(x=>!(x.recId===r.id&&x.date>=`${cm}-01`));if(r.end<r.start) S.recurring=S.recurring.filter(x=>x!==r);}
             S.tx.forEach(x=>{if(x.goalId===acc.id) x.goalId=null;});
           }
@@ -1253,7 +1398,7 @@ function goalSheet(g,kind){
         materialize();save();api.close();render();toast(t('savedOk'));
       }
       else if(a==='del'){
-        if(!await confirmBox(isLong(g)?t('delAccQ'):t('delGoalQ'),t('delete'))) return;
+        if(!await confirmBox(isSnap(g)?t('delAccQ'):t('delGoalQ'),t('delete'))) return;
         S.tx.forEach(x=>{if(x.goalId===g.id) x.goalId=null;});
         const cm=curYM();
         S.recurring.filter(r=>r.goalId===g.id).forEach(r=>{S.tx=S.tx.filter(x=>!(x.recId===r.id&&x.date>=`${cm}-01`));});
@@ -1263,25 +1408,73 @@ function goalSheet(g,kind){
     }});
 }
 function balancesSheet(){
-  const accs=S.goals.filter(isLong);const st={date:todayISO(),v:Object.fromEntries(accs.map(g=>[g.id,amtStr(g.balance)]))};let err='';
+  const accs=S.goals.filter(g=>isCashAcc(g)).concat(S.goals.filter(isLong));const st={date:todayISO(),v:Object.fromEntries(accs.map(g=>[g.id,amtStr(g.balance)]))};let err='';
   openSheet({title:t('updateBal'),
     body:()=>`<div class="form"><span class="hint">${esc(t('accHint'))}</span>
       ${fld(t('asOf'),`<input class="inp" type="date" id="b-date" value="${esc(st.date)}">`)}
       <div class="list">${accs.map(g=>`<div class="row"><span class="av sm">${g.emoji||'🌅'}</span><span class="row-main"><b>${esc(g.name)}</b><small>${esc(t('acc_'+g.kind))}</small></span>
-        <input class="inp" style="width:140px;height:44px" inputmode="decimal" data-acc="${g.id}" value="${esc(st.v[g.id])}" placeholder="0" dir="ltr"></div>`).join('')}</div>
+        <input class="inp" style="width:140px;height:44px" inputmode="${g.kind==='bank'?'text':'decimal'}" data-acc="${g.id}" value="${esc(st.v[g.id])}" placeholder="0" dir="ltr"></div>`).join('')}</div>
       ${err?`<div class="err">${esc(err)}</div>`:''}<button class="btn" data-s="save">${esc(t('save'))}</button></div>`,
     onInput:e=>{if(e.target.id==='b-date') st.date=e.target.value;const id=e.target.dataset.acc;if(id) st.v[id]=e.target.value;},
     onClick:(a,b,api)=>{
       if(a!=='save') return;
       const d=/^\d{4}-\d{2}-\d{2}$/.test(st.date)?st.date:todayISO();
       for(const g of accs){
-        const n=parseAmt(st.v[g.id]);if(!(n>=0)) continue;
+        const n=round2(parseAmt(st.v[g.id]));if(isNaN(n)||(n<0&&g.kind!=='bank')) continue;
         if(n===+g.balance&&g.asOf===d) continue;
         const h=g.hist||(g.hist=[]);const last=h[h.length-1];if(last&&last.d===d) last.a=n;else h.push({d,a:n});
         if(h.length>60) h.splice(0,h.length-60);
         g.balance=n;g.asOf=d;
       }
       save();api.close();render();toast(t('savedOk'));
+    }});
+}
+function owedSheet(r){
+  const isNew=!r;
+  const st=r?{name:r.name,amount:amtStr(r.amount),date:r.date||todayISO(),due:r.due||'',note:r.note||''}:{name:'',amount:'',date:todayISO(),due:'',note:''};
+  let err='';
+  openSheet({title:isNew?t('newOwed'):t('editOwed'),
+    body:()=>`<div class="form">
+      ${fld(t('who'),`<input class="inp" id="o-name" value="${esc(st.name)}" placeholder="${esc(t('whoPh'))}" maxlength="40">`)}
+      ${amtBox('o-amt',st.amount)}
+      <div class="two">${fld(t('lentOn'),`<input class="inp" type="date" id="o-date" value="${esc(st.date)}">`)}${fld(t('dueDate'),`<input class="inp" type="date" id="o-due" value="${esc(st.due)}">`)}</div>
+      ${fld(t('note'),`<input class="inp" id="o-note" value="${esc(st.note)}" maxlength="60">`)}
+      ${r&&(r.pays||[]).length?fld(t('payments'),`<div class="list">${r.pays.map((p,i)=>`<div class="row"><span class="row-main"><b>${money(+p.a)}</b><small>${esc(shortDate(p.d))}</small></span><button type="button" class="x" data-s="rmPay" data-i="${i}" aria-label="${esc(t('delete'))}">✕</button></div>`).join('')}</div>`):''}
+      ${err?`<div class="err">${esc(err)}</div>`:''}
+      <button class="btn" data-s="save">${esc(t('save'))}</button>
+      ${!isNew?`<button class="btn danger" data-s="del">${esc(t('delete'))}</button>`:''}
+    </div>`,
+    onOpen:api=>{if(isNew) setTimeout(()=>{const i=api.q('#o-name');i&&i.focus({preventScroll:true});},60);},
+    onInput:e=>{const m={'o-name':'name','o-amt':'amount','o-date':'date','o-due':'due','o-note':'note'}[e.target.id];if(m) st[m]=e.target.value;},
+    onClick:async(a,b,api)=>{
+      if(a==='rmPay'){r.pays.splice(+b.dataset.i,1);save();api.render();render();return;}
+      if(a==='save'){
+        const amt=parseAmt(st.amount);
+        if(!st.name.trim()){err=t('needName');return api.render();}
+        if(!(amt>0)){err=t('needAmount');return api.render();}
+        const ok=d=>/^\d{4}-\d{2}-\d{2}$/.test(d);
+        const data={name:st.name.trim(),amount:round2(amt),date:ok(st.date)?st.date:todayISO(),due:ok(st.due)?st.due:'',note:st.note.trim()};
+        if(isNew){(S.owed||(S.owed=[])).push({id:uid(),...data,pays:[]});}else Object.assign(r,data);
+        save();api.close();render();toast(t('savedOk'));
+      }
+      if(a==='del'){
+        if(!await confirmBox(t('delOwedQ'),t('delete'))) return;
+        S.owed=S.owed.filter(x=>x!==r);save();api.close();render();toast(t('deleted'));
+      }
+    }});
+}
+function owedPaySheet(r){
+  const st={amount:amtStr(owedLeft(r)),date:todayISO()};let err='';
+  openSheet({title:t('payFrom',r.name),
+    body:()=>`<div class="form">${amtBox('p-amt',st.amount)}
+      ${fld(t('date'),`<input class="inp" type="date" id="p-date" value="${esc(st.date)}">`)}
+      ${err?`<div class="err">${esc(err)}</div>`:''}<button class="btn" data-s="save">✓ ${esc(t('gotPaid'))}</button></div>`,
+    onInput:e=>{if(e.target.id==='p-amt') st.amount=e.target.value;if(e.target.id==='p-date') st.date=e.target.value;},
+    onClick:(a,b,api)=>{
+      if(a!=='save') return;const amt=parseAmt(st.amount);
+      if(!(amt>0)){err=t('needAmount');return api.render();}
+      (r.pays||(r.pays=[])).push({d:/^\d{4}-\d{2}-\d{2}$/.test(st.date)?st.date:todayISO(),a:round2(Math.min(amt,owedLeft(r)))});
+      save();api.close();render();toast(owedLeft(r)<=0?t('owedDone'):t('savedOk'));
     }});
 }
 function moveSheet(g,dir){
@@ -1499,12 +1692,12 @@ function exportCsv(){
 }
 /* add or update long-term accounts (pension, gemel…) from a small file, leaving all other data untouched */
 async function mergeAccounts(list){
-  const ok=list.filter(a=>a&&typeof a.name==='string'&&a.name.trim()&&ACC_KINDS.some(k=>k.id===a.kind&&k.id!=='goal')&&+a.balance>=0);
+  const ok=list.filter(a=>a&&typeof a.name==='string'&&a.name.trim()&&ACC_KINDS.some(k=>k.id===a.kind&&k.id!=='goal')&&isFinite(+a.balance)&&(+a.balance>=0||a.kind==='bank'));
   if(!ok.length) throw new Error('bad');
   if(!await confirmBox(t('mergeQ',ok.length),t('yes'),false)) return;
   for(const a of ok){
     const name=a.name.trim().slice(0,40),bal=round2(+a.balance),d=/^\d{4}-\d{2}-\d{2}$/.test(a.asOf||'')?a.asOf:todayISO();
-    let g=S.goals.find(x=>isLong(x)&&x.name===name);
+    let g=S.goals.find(x=>isSnap(x)&&x.name===name);
     if(!g){g={id:uid(),kind:a.kind,name,emoji:(ACC_KINDS.find(k=>k.id===a.kind)||{}).e||'🌅',balance:bal,asOf:d,hist:[{d,a:bal}]};S.goals.push(g);continue;}
     const h=g.hist||(g.hist=[]);const last=h[h.length-1];if(last&&last.d===d) last.a=bal;else if(!last||last.a!==bal||last.d!==d) h.push({d,a:bal});
     g.kind=a.kind;g.balance=bal;g.asOf=d;
@@ -1540,7 +1733,7 @@ document.addEventListener('click',async e=>{
     case 'txSeg': ui.txSeg=b.dataset.v;render();break;
     case 'toggleCats': ui.showAllCats=!ui.showAllCats;render();break;
     case 'add':
-      if(ui.view==='loans') loanSheet();
+      if(ui.view==='loans') ui.loanSeg==='owed'?owedSheet():loanSheet();
       else if(ui.view==='savings') txSheet(null,{type:'saving'});
       else if(ui.view==='tx'&&ui.txSeg==='fixed') fixedSheet();
       else txSheet(null,ui.view==='tx'&&ui.txFilter!=='all'?{type:ui.txFilter}:{});
@@ -1550,6 +1743,12 @@ document.addEventListener('click',async e=>{
     case 'editFixed':{const r=S.recurring.find(x=>x.id===id);r&&fixedSheet(r);break;}
     case 'newGoal': goalSheet(null,'goal');break;
     case 'newAccount': goalSheet(null,'pension');break;
+    case 'newCash': goalSheet(null,'bank');break;
+    case 'loanSeg': ui.loanSeg=b.dataset.v;render();break;
+    case 'newOwed': owedSheet();break;
+    case 'editOwed':{const r=(S.owed||[]).find(x=>x.id===id);r&&owedSheet(r);break;}
+    case 'owedPay':{const r=(S.owed||[]).find(x=>x.id===id);r&&owedPaySheet(r);break;}
+    case 'scoreInfo': scoreSheet();break;
     case 'updBal': balancesSheet();break;
     case 'editGoal':{const g=S.goals.find(x=>x.id===id);g&&goalSheet(g);break;}
     case 'move':{const g=S.goals.find(x=>x.id===id);g&&moveSheet(g,b.dataset.dir);break;}
