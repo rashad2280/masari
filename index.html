@@ -360,6 +360,8 @@ input[type="date"].inp,input[type="month"].inp{display:flex;align-items:center;t
 .key.t.del{font-size:24px;color:var(--ink2)}
 .lock .link-btn{color:var(--brand-ink);font-weight:700;font-size:14px;padding:6px 10px}
 .appbar-end{display:flex;gap:8px}
+.demo-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 2px;padding:9px 14px;border-radius:14px;background:var(--brand-soft);color:var(--brand-ink);font-size:13px;font-weight:600}
+.demo-bar a{color:var(--brand-ink);font-weight:800;white-space:nowrap;text-decoration:underline}
 .hero.owed{background:
     radial-gradient(110% 90% at 100% 0%,rgba(0,184,148,.5),transparent 55%),
     radial-gradient(90% 90% at 0% 100%,rgba(122,120,255,.3),transparent 60%),
@@ -400,7 +402,7 @@ input[type="date"].inp,input[type="month"].inp{display:flex;align-items:center;t
    All data lives in this device's localStorage. Nothing leaves the phone.
    ===================================================================== */
 const KEY = 'masari.v1';
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.4.1';
 
 /* ---------- i18n ---------- */
 const I18N = {
@@ -436,6 +438,7 @@ ar:{
   newLoan:'قرض / مشكنتا جديدة', editLoan:'تعديل القرض', loanType:'النوع', loanName:'الاسم', loanNamePh:'مثلاً: مشكنتا البنك', principal:'مبلغ القرض الأصلي', annualRate:'فائدة سنوية %', term:'المدة', years:'سنين', months:'شهور', firstPay:'أول دفعة', payment:'الدفعة الشهرية', paymentPh:'محسوبة تلقائياً', payDay:'يوم الخصم', autoTx:'سجّل الدفعة كمصروف تلقائياً كل شهر', balNow:'الرصيد الحالي حسب البنك (اختياري)', balNowHint:'بالمشكنتا المربوطة بالمدد (צמוד) الرصيد بيتغير — حط الرقم من كشف البنك',
   calcPayment:'الدفعة الشهرية', totalInterest:'مجموع الفائدة', totalPaid:'مجموع كل الدفعات', lastPay:'آخر دفعة', balToday:'الرصيد اليوم',
   budgetsTitle:'ميزانية شهرية لكل صنف', budgetsHint:'اترك فاضي إذا ما بدك سقف',
+  demoBar:'نسخة تجربة: أرقام مش حقيقية، وما في إشي بينحفظ', demoStart:'ابدأ بحسابي',
   closeDay:'الشهر بيسكّر بـ', closeEnd:'آخر الشهر', closeCal:'كل شهر من 1 لآخره', closeSub:(m,r)=>`${m}: ${r}`,
   lang:'اللغة', theme:'المظهر', themeAuto:'تلقائي', themeLight:'فاتح', themeDark:'غامق', currency:'العملة', general2:'عام',
   data:'البيانات والنسخ الاحتياطي', exportJson:'حفظ نسخة احتياطية', exportJsonSub:'ملف بتقدر تحفظه بـ Files أو ترسله لحالك', importJson:'استرجاع من نسخة', exportCsv:'تصدير لإكسل (CSV)', lastBackup:'آخر نسخة', never:'ولا مرة', budgetsRow:'الميزانية لكل صنف',
@@ -513,6 +516,7 @@ he:{
   newLoan:'הלוואה / משכנתא חדשה', editLoan:'עריכת הלוואה', loanType:'סוג', loanName:'שם', loanNamePh:'לדוגמה: משכנתא בבנק', principal:'סכום ההלוואה המקורי', annualRate:'ריבית שנתית %', term:'תקופה', years:'שנים', months:'חודשים', firstPay:'תשלום ראשון', payment:'החזר חודשי', paymentPh:'מחושב אוטומטית', payDay:'יום החיוב', autoTx:'רשום את ההחזר כהוצאה אוטומטית כל חודש', balNow:'יתרה נוכחית לפי הבנק (לא חובה)', balNowHint:'במשכנתא צמודה למדד היתרה משתנה — הזן את הנתון מדוח הבנק',
   calcPayment:'החזר חודשי', totalInterest:'סך הריבית', totalPaid:'סך כל התשלומים', lastPay:'תשלום אחרון', balToday:'יתרה היום',
   budgetsTitle:'תקציב חודשי לכל קטגוריה', budgetsHint:'השאר ריק אם אין תקרה',
+  demoBar:'מצב הדגמה: נתונים לדוגמה, שום דבר לא נשמר', demoStart:'להתחיל עם שלי',
   closeDay:'סגירת החודש ב-', closeEnd:'סוף החודש', closeCal:'כל חודש מה-1 עד סופו', closeSub:(m,r)=>`${m}: ${r}`,
   lang:'שפה', theme:'מראה', themeAuto:'אוטומטי', themeLight:'בהיר', themeDark:'כהה', currency:'מטבע', general2:'כללי',
   data:'נתונים וגיבוי', exportJson:'שמירת גיבוי', exportJsonSub:'קובץ שאפשר לשמור ב-Files או לשלוח לעצמך', importJson:'שחזור מגיבוי', exportCsv:'ייצוא לאקסל (CSV)', lastBackup:'גיבוי אחרון', never:'אף פעם', budgetsRow:'תקציב לכל קטגוריה',
@@ -679,14 +683,49 @@ function migrate0(d,b){
 }
 // older versions froze a typed bank balance: start counting payments from today
 function fixLoanBal(st){let ch=false;for(const l of st.loans){if(+l.balNow>0&&l.balMade==null){l.balMade=madeNow(l,loanParams(l).n);ch=true;}}return ch;}
+/* ---------- Demo (?demo / ?demo=ar): made-up data in memory only, never read or write this device's data ---------- */
+const DEMO=/[?&]demo\b/.test(location.search);
+function demoData(){
+  const he=!/[?&]demo=ar\b/.test(location.search),T=(h,a)=>he?h:a;
+  const d=defaults();const cm=calYM(),td=todayISO();
+  let seed=7;const rnd=(a,b)=>{seed=(seed*16807)%2147483647;return Math.round(a+(seed/2147483647)*(b-a));};
+  const ago=n=>{const x=new Date();x.setDate(x.getDate()-n);return isoOf(x);};
+  d.settings={...d.settings,lang:he?'he':'ar',onboarded:true,lastBackup:Date.now()};
+  const st=addMonths(cm,-6);
+  d.recurring=[
+    {id:'dr1',type:'income',amount:14500,cat:'salary',goalId:null,day:10,start:st,end:null,note:''},
+    {id:'dr2',type:'expense',amount:4200,cat:'rent',goalId:null,day:1,start:st,end:null,note:''},
+    {id:'dr3',type:'expense',amount:89,cat:'phone',goalId:null,day:15,start:st,end:null,note:''},
+    {id:'dr4',type:'expense',amount:65,cat:'subs',goalId:null,day:5,start:st,end:null,note:'Netflix + Spotify'},
+    {id:'dr5',type:'saving',amount:1000,cat:null,goalId:'dg1',day:11,start:st,end:null,note:''}];
+  const plan=[['groceries',4,250,650],['fuel',2,240,380],['dining',2,90,260],['fun',1,100,320],['transport',1,40,120],['home',1,80,400]];
+  for(let k=0;k<7;k++){const ym=addMonths(cm,-k);
+    for(const [cat,n,a,b] of plan) for(let i=0;i<n;i++){const date=`${ym}-${pad(rnd(2,Math.min(28,dim(ym))))}`;if(date<=td) d.tx.push({id:uid(),type:'expense',amount:rnd(a,b),cat,date,note:'',ts:0});}
+    if(k%2===1){const date=`${ym}-${pad(rnd(3,20))}`;if(date<=td) d.tx.push({id:uid(),type:'expense',amount:rnd(380,520),cat:'bills',date,note:T('חשמל','كهربا'),ts:0});}
+  }
+  d.tx.push({id:uid(),type:'income',amount:2000,cat:'bonus',date:`${addMonths(cm,-2)}-15`,note:'',ts:0});
+  d.goals=[
+    {id:'dg1',name:T('קרן חירום','صندوق طوارئ'),emoji:'🛟',target:30000,initial:9000},
+    {id:'dg2',name:T('חופשה','سفرة'),emoji:'✈️',target:12000,initial:2500},
+    {id:'db1',kind:'bank',name:T('עו״ש','حساب البنك'),emoji:'🏦',balance:7400,asOf:td,hist:[{d:ago(30),a:6100},{d:td,a:7400}]},
+    {id:'dh1',kind:'hishtalmut',name:T('קרן השתלמות','هشتلموت'),emoji:'🎓',balance:48300,asOf:td,hist:[{d:td,a:48300}]},
+    {id:'dp1',kind:'pension',name:T('פנסיה מקיפה','تقاعد'),emoji:'🌅',balance:126500,asOf:td,hist:[{d:td,a:126500}]}];
+  d.loans=[{id:'dl1',kind:'car',name:T('הלוואת רכב','قرض السيارة'),principal:70000,rate:5.9,months:60,start:addMonths(cm,-20),day:10,payment:0,autoTx:true,trackFrom:st,balNow:0}];
+  d.owed=[{id:'do1',name:T('דני','داني'),amount:1500,date:ago(70),due:ago(15),note:T('כרטיסים להופעה','تذاكر حفلة'),pays:[{d:ago(30),a:500}]},
+    {id:'do2',name:T('מאיה','مايا'),amount:800,date:ago(10),due:ago(-20),note:'',pays:[]}];
+  d.budgets={groceries:2200,dining:500,fun:400};
+  return d;
+}
 function load(){
+  if(DEMO) return demoData();
   try{const raw=localStorage.getItem(KEY);if(raw) return migrate(JSON.parse(raw));}catch(e){console.warn(e);}
   return defaults();
 }
 let S = load();
 let persistAsked=false;
-if(fixLoanBal(S)||migSave) try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
+if(!DEMO&&(fixLoanBal(S)||migSave)) try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
 function save(){
+  if(DEMO) return;
   try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast(t('saveErr'));}
   if(!persistAsked&&navigator.storage&&navigator.storage.persist){persistAsked=true;navigator.storage.persist().catch(()=>{});}
 }
@@ -1246,7 +1285,7 @@ const VIEWS={home:viewHome,tx:viewTx,savings:viewSavings,loans:viewLoans,setting
 function render(){
   applyTheme();
   if(ui.locked) return;
-  $('#view').innerHTML=VIEWS[ui.view]();
+  $('#view').innerHTML=(DEMO?`<div class="demo-bar"><span>👀 ${esc(t('demoBar'))}</span><a href="./">${esc(t('demoStart'))}</a></div>`:'')+VIEWS[ui.view]();
   renderTabbar();
   if(ui.view==='settings'){
     const ci=$('#cur-in');ci&&ci.addEventListener('change',()=>{S.settings.cur=ci.value.trim()||'₪';save();render();});
@@ -1851,7 +1890,7 @@ document.addEventListener('visibilitychange',()=>{
   if(now!==lastYM){if(ui.month===lastYM) ui.month=now;lastYM=now;render();}
   else if(changed) render();
 });
-window.addEventListener('storage',e=>{if(e.key===KEY){const wasPin=!!S.settings.pin;S=load();if(S.settings.pin&&!wasPin&&!ui.locked) lockApp();else render();}});
+window.addEventListener('storage',e=>{if(!DEMO&&e.key===KEY){const wasPin=!!S.settings.pin;S=load();if(S.settings.pin&&!wasPin&&!ui.locked) lockApp();else render();}});
 
 /* ---------- Boot ---------- */
 materialize();
