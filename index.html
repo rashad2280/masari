@@ -375,7 +375,7 @@ input[type="date"].inp,input[type="month"].inp{display:flex;align-items:center;t
    All data lives in this device's localStorage. Nothing leaves the phone.
    ===================================================================== */
 const KEY = 'masari.v1';
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 
 /* ---------- i18n ---------- */
 const I18N = {
@@ -431,6 +431,12 @@ ar:{
   pinSet:'القفل شغّال 🔒', pinRemoved:'القفل انلغى', digits4:'رمز من 4 أرقام', digits6:'رمز من 6 أرقام', forgot:'نسيت؟',
   forgotQ:'ما في طريقة ترجّع الرمز. بتقدر تمسح كل البيانات وتبلّش من جديد، وبعدها ترجّع نسخة احتياطية من الإعدادات. تمسح؟',
   pinNote:'القفل بيمنع حدا يفتح التطبيق. ملفات النسخ الاحتياطية مش مقفولة — خليها بمكان خاص.', pinUnsupported:'هالمتصفح ما بيدعم القفل',
+  acc_goal:'هدف توفير', acc_hishtalmut:'كيرن هشتلموت', acc_gemel:'كوبات جيمل', acc_pension:'تقاعد (פנסיה)', acc_invest:'استثمارات',
+  liquid:'متاح', longTerm:'طويل المدى', secGoals:'أهداف وتوفير متاح', secLong:'تقاعد، جيمل وهشتلموت',
+  addAccount:'إضافة صندوق (تقاعد / جيمل / هشتلموت)', newAccount:'صندوق جديد', editAccount:'تعديل الصندوق',
+  curBalance:'الرصيد الحالي', asOf:'بتاريخ', updateBal:'تحديث الرصيد', updatedAt:d=>`محدّث لـ ${d}`, sinceLast:'عن التحديث السابق',
+  accHint:'انسخ الرصيد من تطبيق شركة الاستثمار. ما بينحسب بمصاري الشهر، بس بمجموع التوفير.', accNamePh:'مثلاً: صندوق التقاعد',
+  picLiquid:'توفير متاح', picLong:'تقاعد، جيمل وهشتلموت', delAccQ:'تحذف الصندوق؟',
 },
 he:{
   app:'הכסף שלי', home:'ראשי', tx:'תנועות', savings:'חיסכון', loans:'הלוואות', settings:'הגדרות', add:'הוספה',
@@ -484,6 +490,12 @@ he:{
   pinSet:'הנעילה הופעלה 🔒', pinRemoved:'הנעילה בוטלה', digits4:'קוד בן 4 ספרות', digits6:'קוד בן 6 ספרות', forgot:'שכחת?',
   forgotQ:'אין דרך לשחזר את הקוד. אפשר למחוק את כל הנתונים ולהתחיל מחדש, ואז לשחזר גיבוי מההגדרות. למחוק?',
   pinNote:'הנעילה מונעת פתיחה של האפליקציה. קובצי הגיבוי אינם נעולים — שמור אותם במקום פרטי.', pinUnsupported:'הדפדפן לא תומך בנעילה',
+  acc_goal:'יעד חיסכון', acc_hishtalmut:'קרן השתלמות', acc_gemel:'קופת גמל', acc_pension:'פנסיה', acc_invest:'השקעות',
+  liquid:'נזיל', longTerm:'לטווח ארוך', secGoals:'יעדים וחיסכון נזיל', secLong:'פנסיה, גמל והשתלמות',
+  addAccount:'הוספת קופה (פנסיה / גמל / השתלמות)', newAccount:'קופה חדשה', editAccount:'עריכת קופה',
+  curBalance:'יתרה נוכחית', asOf:'נכון לתאריך', updateBal:'עדכון יתרה', updatedAt:d=>`מעודכן ל-${d}`, sinceLast:'מהעדכון הקודם',
+  accHint:'העתק את היתרה מהאפליקציה של בית ההשקעות. לא נספר בתזרים החודשי, רק בסך החיסכון.', accNamePh:'לדוגמה: פנסיה מקיפה',
+  picLiquid:'חיסכון נזיל', picLong:'פנסיה, גמל והשתלמות', delAccQ:'למחוק את הקופה?',
 }};
 
 /* ---------- Categories ---------- */
@@ -522,6 +534,8 @@ const CATS = {
 };
 const CAT_MAP = Object.fromEntries([...CATS.income,...CATS.expense].map(c=>[c.id,c]));
 const GOAL_EMOJIS = ['🎯','🛟','🏠','🚗','✈️','💍','🎓','👶','💻','🕋','🏖️','📈'];
+const ACC_KINDS = [{id:'goal',e:'🎯'},{id:'hishtalmut',e:'🎓'},{id:'gemel',e:'📊'},{id:'pension',e:'🌅'},{id:'invest',e:'📈'}];
+const isLong = g=>!!g.kind&&g.kind!=='goal';
 const LOAN_KINDS = [{id:'mortgage',e:'🏦'},{id:'loan',e:'💸'},{id:'car',e:'🚗'},{id:'other',e:'📄'}];
 
 /* ---------- Icons ---------- */
@@ -680,9 +694,11 @@ function monthSum(ym){
   }
   return {inc,exp,sav,byCat,left:inc-exp-sav};
 }
-function goalBalance(g){const td=todayISO();return (+g.initial||0)+sum(S.tx.filter(x=>x.type==='saving'&&x.goalId===g.id&&x.date<=td),x=>+x.amount||0);}
+function goalBalance(g){if(isLong(g)) return +g.balance||0;const td=todayISO();return (+g.initial||0)+sum(S.tx.filter(x=>x.type==='saving'&&x.goalId===g.id&&x.date<=td),x=>+x.amount||0);}
 function generalSavings(){const td=todayISO();const ids=new Set(S.goals.map(g=>g.id));return sum(S.tx.filter(x=>x.type==='saving'&&(!x.goalId||!ids.has(x.goalId))&&x.date<=td),x=>+x.amount||0);}
-function totalSavings(){return sum(S.goals,goalBalance)+generalSavings();}
+function liquidSavings(){return sum(S.goals.filter(g=>!isLong(g)),goalBalance)+generalSavings();}
+function longSavings(){return sum(S.goals.filter(isLong),goalBalance);}
+function totalSavings(){return liquidSavings()+longSavings();}
 function totalDebt(){return sum(S.loans,l=>loanInfo(l).bal);}
 const goalRule = g=>S.recurring.find(r=>r.type==='saving'&&r.goalId===g.id&&(!r.end||r.end>=curYM()));
 
@@ -787,10 +803,12 @@ function viewHome(){
   out+=`<section class="card"><div class="card-h"><h3>${esc(t('trend'))}</h3><small>${esc(t('trendHint'))}</small></div>${trendChart()}</section>`;
 
   // big picture
-  const ts=totalSavings(),td=totalDebt();
+  const ts=totalSavings(),td=totalDebt(),lq=liquidSavings(),lg=longSavings();
   if(S.goals.length||S.loans.length||ts){
     out+=`<section class="card"><div class="card-h"><h3>${esc(t('picture'))}</h3><small>${esc(t('pictureSub'))}</small></div>
-      <div class="kv"><span><i class="dot" style="background:var(--s-sav)"></i>${esc(t('totalSav'))}</span><b>${money(ts,{dec:false})}</b></div>
+      ${lg?`<div class="kv"><span><i class="dot" style="background:var(--s-sav)"></i>${esc(t('picLiquid'))}</span><b>${money(lq,{dec:false})}</b></div>
+      <div class="kv"><span><i class="dot" style="background:var(--s-sav)"></i>${esc(t('picLong'))}</span><b>${money(lg,{dec:false})}</b></div>`
+      :`<div class="kv"><span><i class="dot" style="background:var(--s-sav)"></i>${esc(t('totalSav'))}</span><b>${money(ts,{dec:false})}</b></div>`}
       <div class="kv"><span><i class="dot" style="background:var(--s-debt)"></i>${esc(t('totalDebt'))}</span><b>${money(-td,{dec:false})}</b></div>
       <div class="kv total"><span>${esc(t('net'))}</span><b>${money(ts-td,{dec:false})}</b></div></section>`;
   }
@@ -903,17 +921,18 @@ function viewFixed(){
 
 /* ----- Savings ----- */
 function viewSavings(){
-  const ts=totalSavings();const s=monthSum(curYM());
+  const ts=totalSavings(),lq=liquidSavings(),lg=longSavings();const s=monthSum(curYM());
+  const goals=S.goals.filter(g=>!isLong(g)),accs=S.goals.filter(isLong);
   let out=appbar(t('savings'));
   out+=`<div class="stack fade-in"><section class="hero sav">
-    <div class="hero-top"><span>${esc(t('totalSavings'))}</span>${S.goals.length?`<span class="hero-chip">${esc(t('goalsCount',S.goals.length))}</span>`:''}</div>
+    <div class="hero-top"><span>${esc(t('totalSavings'))}</span>${s.sav?`<span class="hero-chip">${esc(t('thisMonth'))} <bdi dir="ltr">${esc(fmt(s.sav,{sign:true,dec:false}))}</bdi></span>`:''}</div>
     <div class="hero-amt">${bigMoney(ts)}</div>
-    <div class="hero-stats"><div class="hero-stat"><small>${esc(t('thisMonth'))}</small><b>${money(s.sav,{sign:true,dec:false})}</b></div>
-    <div class="hero-stat"><small>${esc(t('autoMonthly'))}</small><b>${money(sum(S.recurring.filter(r=>r.type==='saving'&&(!r.end||r.end>=curYM())),r=>+r.amount),{dec:false})}</b></div></div>
+    <div class="hero-stats"><div class="hero-stat"><small>${esc(t('liquid'))}</small><b>${money(lq,{dec:false})}</b></div>
+    <div class="hero-stat"><small>${esc(t('longTerm'))}</small><b>${money(lg,{dec:false})}</b></div></div>
   </section>`;
-  out+=`<div class="card-h" style="margin:6px 4px -2px"><h3>${esc(t('goals'))}</h3></div>`;
-  if(!S.goals.length) out+=`<div class="card empty"><div class="big">🐷</div><b>${esc(t('noGoals'))}</b>${esc(t('noGoalsHint'))}</div>`;
-  for(const g of S.goals){
+  out+=`<div class="card-h" style="margin:6px 4px -2px"><h3>${esc(t('secGoals'))}</h3>${lq?`<small>${money(lq,{dec:false})}</small>`:''}</div>`;
+  if(!goals.length&&!generalSavings()) out+=`<div class="card empty"><div class="big">🐷</div><b>${esc(t('noGoals'))}</b>${esc(t('noGoalsHint'))}</div>`;
+  for(const g of goals){
     const bal=goalBalance(g);const tg=+g.target||0;const rule=goalRule(g);
     const p=tg>0?clamp(bal/tg,0,1):0;
     let eta='';
@@ -927,6 +946,17 @@ function viewSavings(){
   const gs=generalSavings();
   if(gs) out+=`<section class="card"><div class="goal-head"><span class="av">🐷</span><span class="row-main"><b>${esc(t('general'))}</b></span><b>${money(gs,{dec:false})}</b></div></section>`;
   out+=`<button class="add-line" data-act="newGoal">${ICON.plus}${esc(t('addGoal'))}</button>`;
+  // long-term accounts: pension, gemel, hishtalmut, investments
+  out+=`<div class="card-h" style="margin:10px 4px -2px"><h3>${esc(t('secLong'))}</h3>${lg?`<small>${money(lg,{dec:false})}</small>`:''}</div>`;
+  if(accs.length){
+    out+=`<section class="card"><div class="list">${accs.map(g=>{
+      const h=g.hist||[];const prev=h.length>1?h[h.length-2].a:null;const d=prev!=null?(+g.balance||0)-prev:null;
+      const kindL=t('acc_'+g.kind);const sub=[g.name!==kindL?kindL:'',g.asOf?t('updatedAt',shortDate(g.asOf)):''].filter(Boolean).join(' · ');
+      return `<button class="row" data-act="editGoal" data-id="${g.id}" aria-label="${esc(t('editAccount'))}"><span class="av">${g.emoji||'🌅'}</span><span class="row-main"><b>${esc(g.name)}</b><small>${esc(sub)}</small></span>
+        <span style="text-align:end;flex:none"><span class="row-amt">${money(g.balance||0,{dec:false})}</span>${d?`<small style="display:block">${money(d,{sign:true,dec:false})}</small>`:''}</span></button>`;}).join('')}</div>
+      <div class="goal-actions"><button class="btn sm ghost" data-act="updBal">${esc(t('updateBal'))}</button></div></section>`;
+  }
+  out+=`<button class="add-line" data-act="newAccount">${ICON.plus}${esc(t('addAccount'))}</button>`;
   const mv=sortTx(S.tx.filter(x=>x.type==='saving')).slice(0,8);
   if(mv.length) out+=`<section class="card"><div class="card-h"><h3>${esc(t('savMoves'))}</h3></div><div class="list">${mv.map(txRow).join('')}</div></section>`;
   return out+`</div>`;
@@ -1063,7 +1093,7 @@ const segS=(key,opts,cur,big)=>`<div class="seg${big?' big':''}">${opts.map(([v,
 const sw=(id,on,label)=>`<label class="switch-row"><span>${esc(label)}</span><span class="switch"><input type="checkbox" id="${id}" ${on?'checked':''}><span></span></span></label>`;
 function defaultDate(){const now=curYM();if(ui.month===now) return todayISO();const d=Math.min(new Date().getDate(),dim(ui.month));return `${ui.month}-${pad(d)}`;}
 function goalChips(cur){
-  return `<div class="cats">${S.goals.map(g=>`<button type="button" class="cat ${cur===g.id?'on':''}" data-s="goal" data-v="${g.id}"><span class="e">${g.emoji||'🎯'}</span>${esc(g.name)}</button>`).join('')}
+  return `<div class="cats">${S.goals.filter(g=>!isLong(g)).map(g=>`<button type="button" class="cat ${cur===g.id?'on':''}" data-s="goal" data-v="${g.id}"><span class="e">${g.emoji||'🎯'}</span>${esc(g.name)}</button>`).join('')}
   <button type="button" class="cat ${!cur?'on':''}" data-s="goal" data-v=""><span class="e">🐷</span>${esc(t('general'))}</button></div>`;
 }
 function catChips(type,cur){
@@ -1168,30 +1198,51 @@ function fixedSheet(r){
 }
 
 /* ----- Goal sheet ----- */
-function goalSheet(g){
+function goalSheet(g,kind){
   const isNew=!g;const rule=g?goalRule(g):null;
-  const st=g?{name:g.name,emoji:g.emoji||'🎯',target:amtStr(g.target),initial:amtStr(g.initial),monthly:rule?amtStr(rule.amount):''}
-            :{name:'',emoji:'🎯',target:'',initial:'',monthly:''};
+  const st=g?{kind:g.kind||'goal',name:g.name,emoji:g.emoji||'🎯',target:amtStr(g.target),initial:amtStr(g.initial),monthly:rule?amtStr(rule.amount):'',balance:amtStr(g.balance),asOf:g.asOf||todayISO()}
+            :{kind:kind||'goal',name:'',emoji:(ACC_KINDS.find(k=>k.id===(kind||'goal'))||ACC_KINDS[0]).e,target:'',initial:'',monthly:'',balance:'',asOf:todayISO()};
   let err='';
-  openSheet({title:isNew?t('newGoal'):t('editGoal'),
+  const long=()=>st.kind!=='goal';
+  openSheet({title:isNew?(kind&&kind!=='goal'?t('newAccount'):t('newGoal')):(long()?t('editAccount'):t('editGoal')),
     body:()=>`<div class="form">
-      ${fld(t('goalName'),`<input class="inp" id="g-name" value="${esc(st.name)}" placeholder="${esc(t('goalNamePh'))}" maxlength="40">`)}
-      ${fld(t('icon'),`<div class="emojis">${GOAL_EMOJIS.map(e=>`<button type="button" class="${st.emoji===e?'on':''}" data-s="emoji" data-v="${e}">${e}</button>`).join('')}</div>`)}
+      ${fld(t('type'),`<div class="cats">${ACC_KINDS.map(k=>`<button type="button" class="cat ${st.kind===k.id?'on':''}" data-s="kind" data-v="${k.id}"><span class="e">${k.e}</span>${esc(t('acc_'+k.id))}</button>`).join('')}</div>`)}
+      ${fld(long()?t('loanName'):t('goalName'),`<input class="inp" id="g-name" value="${esc(st.name)}" placeholder="${esc(long()?t('accNamePh'):t('goalNamePh'))}" maxlength="40">`)}
+      ${long()
+        ?`<div class="two">${fld(t('curBalance'),`<input class="inp" id="g-balance" inputmode="decimal" value="${esc(st.balance)}" placeholder="0" dir="ltr">`)}${fld(t('asOf'),`<input class="inp" type="date" id="g-asof" value="${esc(st.asOf)}">`)}</div><span class="hint">${esc(t('accHint'))}</span>`
+        :`${fld(t('icon'),`<div class="emojis">${GOAL_EMOJIS.map(e=>`<button type="button" class="${st.emoji===e?'on':''}" data-s="emoji" data-v="${e}">${e}</button>`).join('')}</div>`)}
       <div class="two">${fld(t('target'),`<input class="inp" id="g-target" inputmode="decimal" value="${esc(st.target)}" placeholder="0" dir="ltr">`)}${fld(t('initial'),`<input class="inp" id="g-initial" inputmode="decimal" value="${esc(st.initial)}" placeholder="0" dir="ltr">`)}</div>
-      ${fld(t('monthlyDeposit'),`<input class="inp" id="g-monthly" inputmode="decimal" value="${esc(st.monthly)}" placeholder="0" dir="ltr">`)}
+      ${fld(t('monthlyDeposit'),`<input class="inp" id="g-monthly" inputmode="decimal" value="${esc(st.monthly)}" placeholder="0" dir="ltr">`)}`}
       ${err?`<div class="err">${esc(err)}</div>`:''}
       <button class="btn" data-s="save">${esc(t('save'))}</button>
       ${!isNew?`<button class="btn danger" data-s="del">${esc(t('delete'))}</button>`:''}
     </div>`,
-    onInput:e=>{const m={'g-name':'name','g-target':'target','g-initial':'initial','g-monthly':'monthly'}[e.target.id];if(m) st[m]=e.target.value;},
+    onInput:e=>{const m={'g-name':'name','g-target':'target','g-initial':'initial','g-monthly':'monthly','g-balance':'balance','g-asof':'asOf'}[e.target.id];if(m) st[m]=e.target.value;},
     onClick:async(a,b,api)=>{
       if(a==='emoji'){st.emoji=b.dataset.v;api.render();}
+      else if(a==='kind'){const old=ACC_KINDS.find(k=>k.id===st.kind);st.kind=b.dataset.v;if(!st.emoji||(old&&st.emoji===old.e)) st.emoji=(ACC_KINDS.find(k=>k.id===st.kind)||ACC_KINDS[0]).e;err='';api.render();}
+      else if(a==='save'&&long()){
+        if(!st.name.trim()) st.name=t('acc_'+st.kind);
+        const bal=parseAmt(st.balance);if(!(bal>=0)){err=t('needAmount');return api.render();}
+        const asOf=/^\d{4}-\d{2}-\d{2}$/.test(st.asOf)?st.asOf:todayISO();
+        let acc=g;
+        if(isNew){acc={id:uid(),kind:st.kind,name:st.name.trim(),emoji:st.emoji,balance:bal,asOf,hist:[{d:asOf,a:bal}]};S.goals.push(acc);}
+        else{
+          if(!isLong(acc)){ // converting a liquid goal: stop its monthly auto-deposit
+            const r=goalRule(acc);if(r){r.end=addMonths(curYM(),-1);const cm=curYM();S.tx=S.tx.filter(x=>!(x.recId===r.id&&x.date>=`${cm}-01`));if(r.end<r.start) S.recurring=S.recurring.filter(x=>x!==r);}
+            S.tx.forEach(x=>{if(x.goalId===acc.id) x.goalId=null;});
+          }
+          const h=acc.hist||[];if(+acc.balance!==bal||acc.asOf!==asOf){const last=h[h.length-1];if(last&&last.d===asOf) last.a=bal;else h.push({d:asOf,a:bal});}
+          Object.assign(acc,{kind:st.kind,name:st.name.trim(),emoji:st.emoji,balance:bal,asOf,hist:h});
+        }
+        save();api.close();render();toast(t('savedOk'));
+      }
       else if(a==='save'){
         if(!st.name.trim()){err=t('needName');return api.render();}
         const target=parseAmt(st.target)||0,initial=parseAmt(st.initial)||0,monthly=parseAmt(st.monthly)||0;
         let goal=g;
-        if(isNew){goal={id:uid(),name:st.name.trim(),emoji:st.emoji,target,initial};S.goals.push(goal);}
-        else Object.assign(goal,{name:st.name.trim(),emoji:st.emoji,target,initial});
+        if(isNew){goal={id:uid(),kind:'goal',name:st.name.trim(),emoji:st.emoji,target,initial};S.goals.push(goal);}
+        else Object.assign(goal,{kind:'goal',name:st.name.trim(),emoji:st.emoji,target,initial});
         const r=goalRule(goal);
         if(monthly>0){
           if(r){r.amount=monthly;const cm=curYM();const cur=S.tx.find(x=>x.recId===r.id&&x.date.startsWith(cm));if(cur) cur.amount=monthly;}
@@ -1200,13 +1251,35 @@ function goalSheet(g){
         materialize();save();api.close();render();toast(t('savedOk'));
       }
       else if(a==='del'){
-        if(!await confirmBox(t('delGoalQ'),t('delete'))) return;
+        if(!await confirmBox(isLong(g)?t('delAccQ'):t('delGoalQ'),t('delete'))) return;
         S.tx.forEach(x=>{if(x.goalId===g.id) x.goalId=null;});
         const cm=curYM();
         S.recurring.filter(r=>r.goalId===g.id).forEach(r=>{S.tx=S.tx.filter(x=>!(x.recId===r.id&&x.date>=`${cm}-01`));});
         S.recurring=S.recurring.filter(r=>r.goalId!==g.id);
         S.goals=S.goals.filter(x=>x!==g);save();api.close();render();toast(t('deleted'));
       }
+    }});
+}
+function balancesSheet(){
+  const accs=S.goals.filter(isLong);const st={date:todayISO(),v:Object.fromEntries(accs.map(g=>[g.id,amtStr(g.balance)]))};let err='';
+  openSheet({title:t('updateBal'),
+    body:()=>`<div class="form"><span class="hint">${esc(t('accHint'))}</span>
+      ${fld(t('asOf'),`<input class="inp" type="date" id="b-date" value="${esc(st.date)}">`)}
+      <div class="list">${accs.map(g=>`<div class="row"><span class="av sm">${g.emoji||'🌅'}</span><span class="row-main"><b>${esc(g.name)}</b><small>${esc(t('acc_'+g.kind))}</small></span>
+        <input class="inp" style="width:140px;height:44px" inputmode="decimal" data-acc="${g.id}" value="${esc(st.v[g.id])}" placeholder="0" dir="ltr"></div>`).join('')}</div>
+      ${err?`<div class="err">${esc(err)}</div>`:''}<button class="btn" data-s="save">${esc(t('save'))}</button></div>`,
+    onInput:e=>{if(e.target.id==='b-date') st.date=e.target.value;const id=e.target.dataset.acc;if(id) st.v[id]=e.target.value;},
+    onClick:(a,b,api)=>{
+      if(a!=='save') return;
+      const d=/^\d{4}-\d{2}-\d{2}$/.test(st.date)?st.date:todayISO();
+      for(const g of accs){
+        const n=parseAmt(st.v[g.id]);if(!(n>=0)) continue;
+        if(n===+g.balance&&g.asOf===d) continue;
+        const h=g.hist||(g.hist=[]);const last=h[h.length-1];if(last&&last.d===d) last.a=n;else h.push({d,a:n});
+        if(h.length>60) h.splice(0,h.length-60);
+        g.balance=n;g.asOf=d;
+      }
+      save();api.close();render();toast(t('savedOk'));
     }});
 }
 function moveSheet(g,dir){
@@ -1457,7 +1530,9 @@ document.addEventListener('click',async e=>{
     case 'editTx':{const x=S.tx.find(x=>x.id===id);x&&txSheet(x);break;}
     case 'newFixed': fixedSheet();break;
     case 'editFixed':{const r=S.recurring.find(x=>x.id===id);r&&fixedSheet(r);break;}
-    case 'newGoal': goalSheet();break;
+    case 'newGoal': goalSheet(null,'goal');break;
+    case 'newAccount': goalSheet(null,'pension');break;
+    case 'updBal': balancesSheet();break;
     case 'editGoal':{const g=S.goals.find(x=>x.id===id);g&&goalSheet(g);break;}
     case 'move':{const g=S.goals.find(x=>x.id===id);g&&moveSheet(g,b.dataset.dir);break;}
     case 'newLoan': loanSheet();break;
