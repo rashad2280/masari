@@ -1,19 +1,19 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="he" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="مصاري">
+<meta name="apple-mobile-web-app-title" content="הכסף שלי">
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#f2f3f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a0b0f" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>مصاري</title>
+<title>הכסף שלי</title>
 <style>
 /* ===== Tokens ===== */
 :root{
@@ -25,7 +25,7 @@
   --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px -12px rgba(16,24,40,.14);
   --sheet-shadow:0 -10px 40px -10px rgba(16,24,40,.25);
   --r:22px;
-  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Arabic","SF Hebrew","Segoe UI","Noto Sans Arabic","Noto Sans Hebrew","DejaVu Sans",Tahoma,sans-serif;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Hebrew","Segoe UI","Noto Sans Hebrew","DejaVu Sans",Tahoma,sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
@@ -398,93 +398,14 @@ input[type="date"].inp,input[type="month"].inp{display:flex;align-items:center;t
 <script>
 'use strict';
 /* =====================================================================
-   مصاري / הכסף שלי — personal money manager (offline PWA)
+   הכסף שלי — personal money manager (offline PWA)
    All data lives in this device's localStorage. Nothing leaves the phone.
    ===================================================================== */
 const KEY = 'masari.v1';
-const APP_VERSION = '1.4.1';
+const APP_VERSION = '1.5.0';
 
 /* ---------- i18n ---------- */
 const I18N = {
-ar:{
-  app:'مصاري', home:'الرئيسية', tx:'الحركات', savings:'التوفير', loans:'القروض', settings:'الإعدادات', add:'إضافة',
-  income:'مدخول', expense:'مصروف', expenses:'مصاريف', saving:'توفير',
-  left:'الباقي هالشهر', overspent:'صرفت أكثر من المدخول',
-  spent:'مصاريف', saved:'توفير', remain:'باقي',
-  noIncomeYet:'ضيف مدخولك (الراتب النتو) عشان تشوف الصورة كاملة',
-  vsPrev:'عن الشهر الماضي',
-  fixedObl:'التزامات ثابتة', ofIncome:'من المدخول', fixedTotal:'المجموع',
-  where:'وين راحت المصاري', noExp:'ما في مصاريف بهالشهر لسا',
-  budget:'الميزانية الشهرية', budgetEdit:'تعديل', budgetSet:'حدد ميزانية', budgetPrompt:'حط سقف شهري لكل صنف (أكل، بنزين…) وتابع وين واصل',
-  overBy:a=>`تجاوزت بـ ${a}`, near:'قرّبت عالسقف', leftOf:a=>`باقي ${a}`,
-  trend:'آخر 6 شهور', trendHint:'اضغط على شهر لعرضه',
-  picture:'الصورة الكاملة', pictureSub:'لحد اليوم', totalSav:'مجموع التوفير', totalDebt:'الديون المتبقية', net:'الصافي',
-  recent:'آخر الحركات', seeAll:'عرض الكل',
-  monthTx:'حركات الشهر', fixed:'ثابتة كل شهر', all:'الكل',
-  noTx:'ما في حركات بهالشهر', noTxHint:'اضغط على + لتضيف مدخول أو مصروف',
-  badgeFixed:'ثابت', badgeAuto:'تلقائي', badgeSched:'قادم',
-  fixedIn:'مدخول ثابت', fixedOut:'مصاريف ثابتة', fixedNet:'بيضل', perMonth:'بالشهر',
-  everyMonthOn:d=>`كل شهر بـ ${d}`, fromMonth:m=>`من ${m}`, untilMonth:m=>`لـ ${m}`,
-  addFixed:'إضافة بند ثابت', noFixed:'ما في بنود ثابتة لسا', noFixedHint:'زي الراتب، الأجار، الاشتراكات… بتنسجّل لحالها كل شهر',
-  loanAuto:'دفعات القروض والمشكنتا (من صفحة القروض)',
-  totalSavings:'مجموع التوفير', thisMonth:'هالشهر', goals:'الأهداف والحسابات', addGoal:'هدف توفير جديد', noGoals:'ما في أهداف توفير لسا', noGoalsHint:'اعمل هدف (صندوق طوارئ، سيارة، سفرة…) وابدأ حوّش',
-  deposit:'إيداع', withdraw:'سحب', of:'من', reachBy:m=>`بتوصل للهدف تقريباً ${m}`, monthlyAuto:a=>`${a} كل شهر تلقائياً`, general:'توفير عام', reached:'وصلت للهدف 🎉', savMoves:'آخر حركات التوفير', depositTo:'إيداع في', withdrawFrom:'سحب من', goalsCount:n=>n===1?'هدف واحد':n===2?'هدفين':`${n} أهداف`, autoMonthly:'تلقائي كل شهر',
-  debtTotal:'الديون المتبقية', monthlyPayments:'دفعات بالشهر', debtFree:m=>`خالص من الديون: ${m}`, addLoan:'قرض / مشكنتا جديدة', noLoans:'ما في قروض أو مشكنتا', noLoansHint:'ضيف المشكنتا أو القرض وبنحسبلك الدفعة، الرصيد المتبقي والفائدة',
-  remainingBal:'الرصيد المتبقي', paidXofY:(a,b)=>`دفعت ${a} من ${b} دفعة`, endsAt:m=>`بيخلص ${m}`, paidOff:'خلص ✓', perMonthShort:'بالشهر', rate:'فائدة', interestLeft:'فائدة متبقية',
-  kind_mortgage:'مشكنتا', kind_loan:'قرض', kind_car:'قرض سيارة', kind_other:'غير ذلك',
-  newTx:'حركة جديدة', editTx:'تعديل حركة', amount:'المبلغ', category:'الصنف', date:'التاريخ', note:'ملاحظة', notePh:'مثلاً: شوبينغ رامي ليفي', repeat:'كرّر كل شهر (بند ثابت)', save:'حفظ', delete:'حذف', cancel:'إلغاء', goal:'وين؟',
-  newFixed:'بند ثابت جديد', editFixed:'تعديل بند ثابت', dayOfMonth:'يوم بالشهر', startMonth:'من شهر', endMonth:'لغاية شهر (اختياري)', type:'النوع',
-  newGoal:'هدف توفير جديد', editGoal:'تعديل الهدف', goalName:'اسم الهدف', goalNamePh:'مثلاً: صندوق طوارئ', icon:'أيقونة', target:'المبلغ المطلوب (اختياري)', initial:'كم معك موفّر هلأ', monthlyDeposit:'إيداع شهري تلقائي (اختياري)',
-  newLoan:'قرض / مشكنتا جديدة', editLoan:'تعديل القرض', loanType:'النوع', loanName:'الاسم', loanNamePh:'مثلاً: مشكنتا البنك', principal:'مبلغ القرض الأصلي', annualRate:'فائدة سنوية %', term:'المدة', years:'سنين', months:'شهور', firstPay:'أول دفعة', payment:'الدفعة الشهرية', paymentPh:'محسوبة تلقائياً', payDay:'يوم الخصم', autoTx:'سجّل الدفعة كمصروف تلقائياً كل شهر', balNow:'الرصيد الحالي حسب البنك (اختياري)', balNowHint:'بالمشكنتا المربوطة بالمدد (צמוד) الرصيد بيتغير — حط الرقم من كشف البنك',
-  calcPayment:'الدفعة الشهرية', totalInterest:'مجموع الفائدة', totalPaid:'مجموع كل الدفعات', lastPay:'آخر دفعة', balToday:'الرصيد اليوم',
-  budgetsTitle:'ميزانية شهرية لكل صنف', budgetsHint:'اترك فاضي إذا ما بدك سقف',
-  demoBar:'نسخة تجربة: أرقام مش حقيقية، وما في إشي بينحفظ', demoStart:'ابدأ بحسابي',
-  closeDay:'الشهر بيسكّر بـ', closeEnd:'آخر الشهر', closeCal:'كل شهر من 1 لآخره', closeSub:(m,r)=>`${m}: ${r}`,
-  lang:'اللغة', theme:'المظهر', themeAuto:'تلقائي', themeLight:'فاتح', themeDark:'غامق', currency:'العملة', general2:'عام',
-  data:'البيانات والنسخ الاحتياطي', exportJson:'حفظ نسخة احتياطية', exportJsonSub:'ملف بتقدر تحفظه بـ Files أو ترسله لحالك', importJson:'استرجاع من نسخة', exportCsv:'تصدير لإكسل (CSV)', lastBackup:'آخر نسخة', never:'ولا مرة', budgetsRow:'الميزانية لكل صنف',
-  storage:'التخزين', storageOk:'محفوظة على الجهاز بشكل دائم ✓', storageMaybe:'محفوظة على الجهاز', storageTip:'ضيف التطبيق للشاشة الرئيسية واحفظ نسخة احتياطية كل فترة',
-  install:'تنزيل على الآيفون', installSteps:['افتح الرابط بـ Safari','اضغط على زر المشاركة ⬆️ تحت','اختار «إضافة إلى الشاشة الرئيسية»','افتح «مصاري» من الأيقونة — بيشتغل كتطبيق وبدون إنترنت'],
-  danger:'منطقة خطر', resetAll:'مسح كل البيانات', resetConfirm:'أكيد بدك تمسح كل البيانات؟ ما في رجعة (إلا من نسخة احتياطية).',
-  imported:'رجعت البيانات ✓', importBad:'الملف مش نسخة صالحة', importConfirm:'الاسترجاع رح يستبدل كل البيانات الحالية. نكمّل؟', exported:'انحفظت النسخة ✓',
-  deleted:'انحذف', undo:'تراجع', savedOk:'انحفظ ✓', saveErr:'ما قدرنا نحفظ — المساحة ممتلئة؟', yes:'أيوه', erase:'امسح',
-  delTxQ:'تحذف هالحركة؟', delFixedQ:'تحذف البند الثابت؟ الحركات من الشهور الماضية بتضل محفوظة.', delGoalQ:'تحذف الهدف؟ حركات الإيداع بتصير «توفير عام».', delLoanQ:'تحذف القرض؟ الدفعات من الشهور الماضية بتضل محفوظة.',
-  needAmount:'دخّل مبلغ', needName:'دخّل اسم', needCat:'اختار صنف', needTerm:'دخّل المدة',
-  backupNag:'صار عندك حركات كثير — احفظ نسخة احتياطية عشان ما تضيع', backupNow:'احفظ هلأ', later:'بعدين',
-  welcome:'أهلاً فيك بـ «مصاري» 👋', welcomeSub:'خلينا نبلّش بالأساسيات — بتقدر تغيّرهم بعدين', yourSalary:'الراتب النتو بالشهر', salaryDay:'يوم نزول الراتب', yourRent:'أجار البيت بالشهر (إذا في)', rentDay:'يوم دفع الأجار', start:'يلا نبلّش', skip:'تخطي', mortgageHint:'عندك مشكنتا أو قرض؟ ضيفهم من صفحة القروض 🏦',
-  prevMonth:'الشهر السابق', nextMonth:'الشهر الجاي', now:'هالشهر', version:'إصدار',
-  privacy:'كل بياناتك محفوظة بس على جهازك — ما في سيرفر وما في حساب.',
-  salaryNote:'راتب', rentNote:'أجار البيت',
-  security:'الأمان', pinLock:'قفل برمز PIN', pinOn:'شغّال ✓', pinOff:'مطفي', pinSub:'بيطلب الرمز كل ما تفتح التطبيق، وبعد دقيقة برّاه',
-  pinChange:'تغيير الرمز', pinDisable:'إلغاء القفل', pinLockNow:'اقفل هلأ', pinEnter:'دخّل الرمز', pinNew:'اختار رمز جديد', pinConfirm:'دخّل الرمز مرة ثانية',
-  pinCurrent:'دخّل الرمز الحالي', pinMismatch:'الرمزين مش زي بعض — جرّب كمان مرة', pinWrong:'رمز غلط', pinWait:s=>`محاولات كثير — استنى ${s} ثانية`,
-  pinSet:'القفل شغّال 🔒', pinRemoved:'القفل انلغى', digits4:'رمز من 4 أرقام', digits6:'رمز من 6 أرقام', forgot:'نسيت؟',
-  forgotQ:'ما في طريقة ترجّع الرمز. بتقدر تمسح كل البيانات وتبلّش من جديد، وبعدها ترجّع نسخة احتياطية من الإعدادات. تمسح؟',
-  pinNote:'القفل بيمنع حدا يفتح التطبيق. ملفات النسخ الاحتياطية مش مقفولة — خليها بمكان خاص.', pinUnsupported:'هالمتصفح ما بيدعم القفل',
-  acc_goal:'هدف توفير', acc_hishtalmut:'كيرن هشتلموت', acc_gemel:'كوبات جيمل', acc_pension:'تقاعد (פנסיה)', acc_invest:'استثمارات',
-  liquid:'متاح', longTerm:'طويل المدى', secGoals:'أهداف وتوفير', allMoney:'كل مصاريك وتوفيرك', secLong:'تقاعد، جيمل وهشتلموت',
-  addAccount:'إضافة صندوق (تقاعد / جيمل / هشتلموت)', newAccount:'صندوق جديد', editAccount:'تعديل الصندوق',
-  curBalance:'الرصيد الحالي', asOf:'بتاريخ', updateBal:'تحديث الرصيد', updatedAt:d=>`محدّث لـ ${d}`, sinceLast:'عن التحديث السابق',
-  accHint:'انسخ الرصيد من تطبيق شركة الاستثمار. ما بينحسب بمصاري الشهر، بس بمجموع التوفير.', accNamePh:'مثلاً: صندوق التقاعد',
-  picLiquid:'توفير متاح', picLong:'تقاعد، جيمل وهشتلموت', delAccQ:'تحذف الصندوق؟',
-  importSub:'نسخة احتياطية كاملة، أو ملف أرصدة صناديق',
-  acc_bank:'حساب البنك', acc_cash:'كاش', acc_deposit:'وديعة', secCash:'مصاري متاحة', addCashAcc:'إضافة حساب بنك / كاش', noCash:'ضيف رصيد البنك والكاش عشان تعرف كم مصاري متاحة معك',
-  cashHint:'الرصيد من تطبيق البنك. إذا بالسالب، حط − قبل الرقم.', cashNamePh:'مثلاً: حساب البنك', picCash:'مصاري متاحة (بنك وكاش)', picGoals:'توفير وأهداف', picOwed:'مصاري إلي عند الناس', picLong2:'تقاعد، جيمل وهشتلموت',
-  myLoans:'قروضي', owedToMe:'مديونين إلي', owedTotal:'مصاري إلي عند الناس', people:n=>n===1?'شخص واحد':`${n} أشخاص`, overdue:'متأخر', returnedSoFar:'رجع لحد هلأ',
-  addOwed:'إضافة دين (حدا مديون إلي)', noOwed:'ما حدا مديون إلك 🙂', noOwedHint:'لما تدين حدا مصاري، سجّله هون وتابع شو رجّع', newOwed:'حدا مديون إلي', editOwed:'تعديل الدين',
-  who:'مين؟', whoPh:'الاسم', lentOn:'إيمتى أعطيته', dueDate:'لإيمتى يرجّع (اختياري)', gotPaid:'رجّعلي', payFrom:n=>`رجعة من ${n}`, dueOn:d=>`يرجّع لـ ${d}`,
-  returnedSec:'رجعوا ✓', delOwedQ:'تحذف الدين؟', owedDone:'رجع كامل 🎉', payments:'الرجعات', lentDate:d=>`من ${d}`,
-  score:'علامتك المالية', scoreSub:'بتتحدّث مع كل تغيير', scoreDelta:d=>`${d>0?'▲':'▼'} ${Math.abs(d)} عن آخر تغيير`, scoreNeed:'ضيف مدخول ومصاريف عشان تطلعلك علامة',
-  scoreNote:'هاي علامة داخلية محسوبة من البيانات بالتطبيق — مش تقييم ائتماني رسمي من البنك.', scoreHow:'كيف بتنحسب العلامة', improveMost:'أكثر إشي بيحسّنها:',
-  grade_excellent:'ممتاز', grade_good:'منيح', grade_fair:'معقول', grade_weak:'بدها تحسين', grade_risk:'خطر',
-  f_pay:'نزول الديون', fx_pay:(k,a)=>`بـ ${k} من آخر 12 شهر الدين نزل (${a} بالمجموع)`, fx_payNew:n=>`· ${n===1?'شهر واحد':n+' شهور'} فيه قرض جديد`,
-  fx_noloans:'ما عليك قروض 🎉', fx_paidOff:'سكّرت كل القروض 🎉', tip_pay:'كمّل ادفع بوقتها — كل شهر الدين بينزل بيزيد العلامة. ابعد عن قروض جديدة', dropped12:'نزل الدين بآخر 12 شهر',
-  f_save:'نسبة التوفير', f_emerg:'مصاري للطوارئ', f_debt:'عبء الدفعات', f_flow:'ثبات المصاري', f_long:'توفير طويل المدى',
-  fx_save:p=>`بيضلّك ${p}% من المدخول بعد المصاريف (الهدف: 20%)`, fx_emerg:m=>`المصاري المتاحة بتكفّي ${m} شهور مصاريف (الهدف: 6)`,
-  fx_debt:p=>`${p}% من المدخول بيروح لدفعات القروض (منيح: لحد 30%)`, fx_nodebt:'ما عندك دفعات قروض', fx_flow:(k,n)=>`بـ ${k} من آخر ${n} شهور فات أكثر من ما طلع`, fx_long:y=>`التوفير الطويل بيساوي ${y} سنين مدخول (الهدف: 1)`,
-  tip_save:'قلّل المصاريف المتغيّرة أو حط ميزانية للأصناف الكبيرة', tip_emerg:'جمّع مصاري طوارئ بتكفّي 3–6 شهور مصاريف بالبنك أو بوديعة', tip_debt:'سكّر أول القرض اللي فائدته أعلى',
-  tip_flow:'تأكد إنه كل شهر بيفوت أكثر من ما بيطلع', tip_long:'حدّث أرصدة التقاعد والجيمل، وفكّر تودع بجيمل للاستثمار', mergeQ:n=>`تضيف أو تحدّث ${n} صناديق بالتوفير؟ باقي البيانات ما رح تتغير.`, merged:'الصناديق تحدّثت ✓',
-},
-he:{
   app:'הכסף שלי', home:'ראשי', tx:'תנועות', savings:'חיסכון', loans:'הלוואות', settings:'הגדרות', add:'הוספה',
   income:'הכנסה', expense:'הוצאה', expenses:'הוצאות', saving:'חיסכון',
   left:'נשאר החודש', overspent:'הוצאת יותר ממה שנכנס',
@@ -561,40 +482,40 @@ he:{
   fx_debt:p=>`${p}% מההכנסה הולך להחזרי הלוואות (טוב: עד 30%)`, fx_nodebt:'אין לך החזרי הלוואות', fx_flow:(k,n)=>`ב-${k} מתוך ${n} החודשים האחרונים נכנס יותר ממה שיצא`, fx_long:y=>`החיסכון לטווח ארוך שווה ${y} שנות הכנסה (יעד: 1)`,
   tip_save:'צמצם הוצאות משתנות או הגדר תקציב לקטגוריות הגדולות', tip_emerg:'בנה כרית ביטחון של 3–6 חודשי הוצאות בעו״ש או בפיקדון', tip_debt:'שקול לפרוע קודם את ההלוואה עם הריבית הגבוהה',
   tip_flow:'וודא שבכל חודש נכנס יותר ממה שיוצא', tip_long:'עדכן יתרות פנסיה וגמל, ושקול הפקדה לגמל להשקעה', mergeQ:n=>`להוסיף או לעדכן ${n} קופות בחיסכון? שאר הנתונים לא ישתנו.`, merged:'הקופות עודכנו ✓',
-}};
+};
 
 /* ---------- Categories ---------- */
 const CATS = {
   income:[
-    {id:'salary',e:'💼',ar:'راتب نتو',he:'משכורת נטו'},
-    {id:'bonus',e:'✨',ar:'بونص',he:'בונוס'},
-    {id:'extra',e:'🛠️',ar:'شغل إضافي',he:'עבודה נוספת'},
-    {id:'benefits',e:'🏛️',ar:'مخصصات / بيطواح',he:'קצבאות / ביטוח לאומי'},
-    {id:'rentin',e:'🏘️',ar:'مدخول إيجار',he:'הכנסה משכירות'},
-    {id:'refund',e:'↩️',ar:'استرجاع / زيكوي',he:'החזר / זיכוי'},
-    {id:'gift',e:'💝',ar:'هدية',he:'מתנה'},
-    {id:'otherin',e:'💰',ar:'غير ذلك',he:'אחר'},
+    {id:'salary',e:'💼',he:'משכורת נטו'},
+    {id:'bonus',e:'✨',he:'בונוס'},
+    {id:'extra',e:'🛠️',he:'עבודה נוספת'},
+    {id:'benefits',e:'🏛️',he:'קצבאות / ביטוח לאומי'},
+    {id:'rentin',e:'🏘️',he:'הכנסה משכירות'},
+    {id:'refund',e:'↩️',he:'החזר / זיכוי'},
+    {id:'gift',e:'💝',he:'מתנה'},
+    {id:'otherin',e:'💰',he:'אחר'},
   ],
   expense:[
-    {id:'rent',e:'🏠',ar:'أجار البيت',he:'שכר דירה'},
-    {id:'mortgage',e:'🏦',ar:'مشكنتا',he:'משכנתא'},
-    {id:'loan',e:'💳',ar:'قرض',he:'הלוואה'},
-    {id:'groceries',e:'🛒',ar:'سوبرماركت',he:'סופר'},
-    {id:'dining',e:'🍔',ar:'مطاعم وقهوة',he:'מסעדות וקפה'},
-    {id:'fuel',e:'⛽',ar:'بنزين',he:'דלק'},
-    {id:'car',e:'🚗',ar:'سيارة',he:'רכב'},
-    {id:'transport',e:'🚌',ar:'مواصلات',he:'תחבורה'},
-    {id:'bills',e:'💡',ar:'كهربا، ماي، أرنونا',he:'חשמל, מים, ארנונה'},
-    {id:'phone',e:'📱',ar:'تلفون وإنترنت',he:'טלפון ואינטרנט'},
-    {id:'insurance',e:'🛡️',ar:'تأمينات',he:'ביטוחים'},
-    {id:'health',e:'🩺',ar:'صحة وأدوية',he:'בריאות'},
-    {id:'kids',e:'🧸',ar:'أولاد وتعليم',he:'ילדים וחינוך'},
-    {id:'clothes',e:'👕',ar:'ملابس',he:'ביגוד'},
-    {id:'home',e:'🛋️',ar:'أغراض البيت',he:'לבית'},
-    {id:'fun',e:'🎉',ar:'طلعات وترفيه',he:'בילויים'},
-    {id:'subs',e:'📺',ar:'اشتراكات',he:'מנויים'},
-    {id:'gifts',e:'🎁',ar:'هدايا ومناسبات',he:'מתנות ואירועים'},
-    {id:'otherex',e:'📦',ar:'غير ذلك',he:'אחר'},
+    {id:'rent',e:'🏠',he:'שכר דירה'},
+    {id:'mortgage',e:'🏦',he:'משכנתא'},
+    {id:'loan',e:'💳',he:'הלוואה'},
+    {id:'groceries',e:'🛒',he:'סופר'},
+    {id:'dining',e:'🍔',he:'מסעדות וקפה'},
+    {id:'fuel',e:'⛽',he:'דלק'},
+    {id:'car',e:'🚗',he:'רכב'},
+    {id:'transport',e:'🚌',he:'תחבורה'},
+    {id:'bills',e:'💡',he:'חשמל, מים, ארנונה'},
+    {id:'phone',e:'📱',he:'טלפון ואינטרנט'},
+    {id:'insurance',e:'🛡️',he:'ביטוחים'},
+    {id:'health',e:'🩺',he:'בריאות'},
+    {id:'kids',e:'🧸',he:'ילדים וחינוך'},
+    {id:'clothes',e:'👕',he:'ביגוד'},
+    {id:'home',e:'🛋️',he:'לבית'},
+    {id:'fun',e:'🎉',he:'בילויים'},
+    {id:'subs',e:'📺',he:'מנויים'},
+    {id:'gifts',e:'🎁',he:'מתנות ואירועים'},
+    {id:'otherex',e:'📦',he:'אחר'},
   ]
 };
 const CAT_MAP = Object.fromEntries([...CATS.income,...CATS.expense].map(c=>[c.id,c]));
@@ -649,8 +570,7 @@ const sum = (arr,f)=>arr.reduce((a,x)=>a+(f?f(x):x),0);
 
 function parseAmt(v){
   if(v==null) return NaN;
-  let s=String(v).trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
-    .replace(/٫/g,'.').replace(/[\u2212\u2013]/g,'-').replace(/[\s₪$€]/g,'');
+  let s=String(v).trim().replace(/[\u2212\u2013]/g,'-').replace(/[\s₪$€]/g,'');
   if(s.includes(',')&&s.includes('.')) s=s.replace(/,/g,'');
   else if(s.includes(',')){const parts=s.split(',');s=(parts.length===2&&parts[1].length!==3)?parts.join('.'):parts.join('');}
   s=s.replace(/[^\d.\-]/g,'');
@@ -660,7 +580,7 @@ function parseAmt(v){
 const amtStr = n=>(n||n===0)&&!isNaN(n)&&n!==''?String(round2(n)):'';
 
 /* ---------- State ---------- */
-const defaults = ()=>({v:1,settings:{lang:'ar',theme:'auto',cur:'₪',closeDay:20,perV:1,lastBackup:null,nagUntil:null,onboarded:false},
+const defaults = ()=>({v:1,settings:{lang:'he',theme:'auto',cur:'₪',closeDay:20,perV:1,lastBackup:null,nagUntil:null,onboarded:false},
   tx:[],recurring:[],goals:[],loans:[],owed:[],budgets:{},gen:{}});
 let migSave=false;
 function migrate(d){
@@ -683,14 +603,13 @@ function migrate0(d,b){
 }
 // older versions froze a typed bank balance: start counting payments from today
 function fixLoanBal(st){let ch=false;for(const l of st.loans){if(+l.balNow>0&&l.balMade==null){l.balMade=madeNow(l,loanParams(l).n);ch=true;}}return ch;}
-/* ---------- Demo (?demo / ?demo=ar): made-up data in memory only, never read or write this device's data ---------- */
-const DEMO=/[?&]demo\b/.test(location.search);
+/* ---------- Demo (?demo): made-up data in memory only, never read or write this device's data ---------- */
+const DEMO=/[?&]demo\b/.test(location.search);  // ?demo
 function demoData(){
-  const he=!/[?&]demo=ar\b/.test(location.search),T=(h,a)=>he?h:a;
   const d=defaults();const cm=calYM(),td=todayISO();
   let seed=7;const rnd=(a,b)=>{seed=(seed*16807)%2147483647;return Math.round(a+(seed/2147483647)*(b-a));};
   const ago=n=>{const x=new Date();x.setDate(x.getDate()-n);return isoOf(x);};
-  d.settings={...d.settings,lang:he?'he':'ar',onboarded:true,lastBackup:Date.now()};
+  d.settings={...d.settings,lang:'he',onboarded:true,lastBackup:Date.now()};
   const st=addMonths(cm,-6);
   d.recurring=[
     {id:'dr1',type:'income',amount:14500,cat:'salary',goalId:null,day:10,start:st,end:null,note:''},
@@ -701,18 +620,18 @@ function demoData(){
   const plan=[['groceries',4,250,650],['fuel',2,240,380],['dining',2,90,260],['fun',1,100,320],['transport',1,40,120],['home',1,80,400]];
   for(let k=0;k<7;k++){const ym=addMonths(cm,-k);
     for(const [cat,n,a,b] of plan) for(let i=0;i<n;i++){const date=`${ym}-${pad(rnd(2,Math.min(28,dim(ym))))}`;if(date<=td) d.tx.push({id:uid(),type:'expense',amount:rnd(a,b),cat,date,note:'',ts:0});}
-    if(k%2===1){const date=`${ym}-${pad(rnd(3,20))}`;if(date<=td) d.tx.push({id:uid(),type:'expense',amount:rnd(380,520),cat:'bills',date,note:T('חשמל','كهربا'),ts:0});}
+    if(k%2===1){const date=`${ym}-${pad(rnd(3,20))}`;if(date<=td) d.tx.push({id:uid(),type:'expense',amount:rnd(380,520),cat:'bills',date,note:'חשמל',ts:0});}
   }
   d.tx.push({id:uid(),type:'income',amount:2000,cat:'bonus',date:`${addMonths(cm,-2)}-15`,note:'',ts:0});
   d.goals=[
-    {id:'dg1',name:T('קרן חירום','صندوق طوارئ'),emoji:'🛟',target:30000,initial:9000},
-    {id:'dg2',name:T('חופשה','سفرة'),emoji:'✈️',target:12000,initial:2500},
-    {id:'db1',kind:'bank',name:T('עו״ש','حساب البنك'),emoji:'🏦',balance:7400,asOf:td,hist:[{d:ago(30),a:6100},{d:td,a:7400}]},
-    {id:'dh1',kind:'hishtalmut',name:T('קרן השתלמות','هشتلموت'),emoji:'🎓',balance:48300,asOf:td,hist:[{d:td,a:48300}]},
-    {id:'dp1',kind:'pension',name:T('פנסיה מקיפה','تقاعد'),emoji:'🌅',balance:126500,asOf:td,hist:[{d:td,a:126500}]}];
-  d.loans=[{id:'dl1',kind:'car',name:T('הלוואת רכב','قرض السيارة'),principal:70000,rate:5.9,months:60,start:addMonths(cm,-20),day:10,payment:0,autoTx:true,trackFrom:st,balNow:0}];
-  d.owed=[{id:'do1',name:T('דני','داني'),amount:1500,date:ago(70),due:ago(15),note:T('כרטיסים להופעה','تذاكر حفلة'),pays:[{d:ago(30),a:500}]},
-    {id:'do2',name:T('מאיה','مايا'),amount:800,date:ago(10),due:ago(-20),note:'',pays:[]}];
+    {id:'dg1',name:'קרן חירום',emoji:'🛟',target:30000,initial:9000},
+    {id:'dg2',name:'חופשה',emoji:'✈️',target:12000,initial:2500},
+    {id:'db1',kind:'bank',name:'עו״ש',emoji:'🏦',balance:7400,asOf:td,hist:[{d:ago(30),a:6100},{d:td,a:7400}]},
+    {id:'dh1',kind:'hishtalmut',name:'קרן השתלמות',emoji:'🎓',balance:48300,asOf:td,hist:[{d:td,a:48300}]},
+    {id:'dp1',kind:'pension',name:'פנסיה מקיפה',emoji:'🌅',balance:126500,asOf:td,hist:[{d:td,a:126500}]}];
+  d.loans=[{id:'dl1',kind:'car',name:'הלוואת רכב',principal:70000,rate:5.9,months:60,start:addMonths(cm,-20),day:10,payment:0,autoTx:true,trackFrom:st,balNow:0}];
+  d.owed=[{id:'do1',name:'דני',amount:1500,date:ago(70),due:ago(15),note:'כרטיסים להופעה',pays:[{d:ago(30),a:500}]},
+    {id:'do2',name:'מאיה',amount:800,date:ago(10),due:ago(-20),note:'',pays:[]}];
   d.budgets={groceries:2200,dining:500,fun:400};
   return d;
 }
@@ -733,10 +652,9 @@ function save(){
 const ui = {view:'home',month:curYM(),txFilter:'all',txSeg:'list',loanSeg:'mine',showAllCats:false};
 
 /* ---------- i18n helpers ---------- */
-const L = ()=>S.settings.lang==='he'?'he':'ar';
-function t(k,...a){const v=(I18N[L()][k]!==undefined?I18N[L()][k]:I18N.ar[k]);return typeof v==='function'?v(...a):(v??k);}
-const loc = ()=>L()==='he'?'he-IL':'ar-u-nu-latn';
-const catName = id=>{const c=CAT_MAP[id];return c?c[L()]:'—';};
+function t(k,...a){const v=I18N[k];return typeof v==='function'?v(...a):(v??k);}
+const loc = ()=>'he-IL';
+const catName = id=>{const c=CAT_MAP[id];return c?c.he:'—';};
 const catEmoji = id=>(CAT_MAP[id]||{}).e||'•';
 function monthLabel(ym,style='long'){
   const [y,m]=ym.split('-').map(Number);
@@ -890,7 +808,7 @@ const goalRule = g=>S.recurring.find(r=>r.type==='saving'&&r.goalId===g.id&&(!r.
 function applyTheme(){
   const th=S.settings.theme;const root=document.documentElement;
   if(th==='light'||th==='dark') root.setAttribute('data-theme',th);else root.removeAttribute('data-theme');
-  root.lang=L();root.dir='rtl';document.title=t('app');
+  root.lang='he';root.dir='rtl';document.title=t('app');
 }
 
 /* ===================================================================
@@ -1243,7 +1161,6 @@ function viewSettings(){
   return appbar(t('settings'),{back:true})+`<div class="stack fade-in">
   <div class="group-t">${esc(t('general2'))}</div>
   <div class="group">
-    <div class="set"><span class="ic">🌐</span><span class="tx">${esc(t('lang'))}</span><div class="seg">${segBtn('lang','ar',L(),'عربي')}${segBtn('lang','he',L(),'עברית')}</div></div>
     <div class="set"><span class="ic">🌓</span><span class="tx">${esc(t('theme'))}</span><div class="seg">${segBtn('theme','auto',S.settings.theme,t('themeAuto'))}${segBtn('theme','light',S.settings.theme,t('themeLight'))}${segBtn('theme','dark',S.settings.theme,t('themeDark'))}</div></div>
     <div class="set"><span class="ic">🗓️</span><span class="tx">${esc(t('closeDay'))}<small>${esc(closeDay()?t('closeSub',monthLabel(curYM()),rangeTxt(curYM())):t('closeCal'))}</small></span>
       <select class="close-sel" id="close-in" aria-label="${esc(t('closeDay'))}"><option value="0"${closeDay()?'':' selected'}>${esc(t('closeEnd'))}</option>${Array.from({length:28},(_,i)=>i+1).map(d=>`<option value="${d}"${closeDay()===d?' selected':''}>${d}</option>`).join('')}</select></div>
@@ -1348,7 +1265,7 @@ function goalChips(cur){
   <button type="button" class="cat ${!cur?'on':''}" data-s="goal" data-v=""><span class="e">🐷</span>${esc(t('general'))}</button></div>`;
 }
 function catChips(type,cur){
-  return `<div class="cats">${CATS[type].map(c=>`<button type="button" class="cat ${cur===c.id?'on':''}" data-s="cat" data-v="${c.id}"><span class="e">${c.e}</span>${esc(c[L()])}</button>`).join('')}</div>`;
+  return `<div class="cats">${CATS[type].map(c=>`<button type="button" class="cat ${cur===c.id?'on':''}" data-s="cat" data-v="${c.id}"><span class="e">${c.e}</span>${esc(c.he)}</button>`).join('')}</div>`;
 }
 
 /* ----- Transaction sheet ----- */
@@ -1662,7 +1579,7 @@ function budgetsSheet(){
   const st={...S.budgets};
   openSheet({title:t('budgetsTitle'),
     body:()=>`<div class="form"><span class="hint">${esc(t('budgetsHint'))}</span>
-      <div class="list">${CATS.expense.filter(c=>!['mortgage','loan','rent'].includes(c.id)).map(c=>`<div class="row"><span class="av sm">${c.e}</span><span class="row-main"><b>${esc(c[L()])}</b></span>
+      <div class="list">${CATS.expense.filter(c=>!['mortgage','loan','rent'].includes(c.id)).map(c=>`<div class="row"><span class="av sm">${c.e}</span><span class="row-main"><b>${esc(c.he)}</b></span>
       <input class="inp" style="width:120px;height:42px" inputmode="decimal" data-cat="${c.id}" value="${esc(st[c.id]?amtStr(st[c.id]):'')}" placeholder="—" dir="ltr"></div>`).join('')}</div>
       <button class="btn" data-s="save">${esc(t('save'))}</button></div>`,
     onInput:e=>{const c=e.target.dataset.cat;if(c) st[c]=e.target.value;},
@@ -1675,7 +1592,6 @@ function onboarding(){
   const st={salary:'',sday:10,rent:'',rday:1};
   openSheet({title:t('welcome'),
     body:()=>`<div class="form">
-      <div class="seg big">${[['ar','عربي'],['he','עברית']].map(([v,l])=>`<button type="button" class="${L()===v?'on':''}" data-s="lang" data-v="${v}">${l}</button>`).join('')}</div>
       <p class="muted" style="margin:0">${esc(t('welcomeSub'))}</p>
       <div class="two">${fld(t('yourSalary'),`<input class="inp" id="o-sal" inputmode="decimal" value="${esc(st.salary)}" placeholder="${esc(S.settings.cur)} 0" dir="ltr">`)}${fld(t('salaryDay'),`<input class="inp" id="o-sday" inputmode="numeric" value="${esc(st.sday)}" dir="ltr">`)}</div>
       <div class="two">${fld(t('yourRent'),`<input class="inp" id="o-rent" inputmode="decimal" value="${esc(st.rent)}" placeholder="${esc(S.settings.cur)} 0" dir="ltr">`)}${fld(t('rentDay'),`<input class="inp" id="o-rday" inputmode="numeric" value="${esc(st.rday)}" dir="ltr">`)}</div>
@@ -1685,7 +1601,6 @@ function onboarding(){
       <p class="foot-note" style="padding:0">${esc(t('privacy'))}</p></div>`,
     onInput:e=>{const m={'o-sal':'salary','o-sday':'sday','o-rent':'rent','o-rday':'rday'}[e.target.id];if(m) st[m]=e.target.value;},
     onClick:(a,b,api)=>{
-      if(a==='lang'){S.settings.lang=b.dataset.v;save();render();const h=api.q('.sheet-head h2');if(h) h.textContent=t('welcome');api.render();return;}
       if(a==='go'){
         const sal=parseAmt(st.salary),rent=parseAmt(st.rent);
         if(sal>0) S.recurring.push({id:uid(),type:'income',amount:sal,cat:'salary',goalId:null,day:clamp(Math.round(parseAmt(st.sday))||1,1,31),start:curYM(),end:null,note:''});
@@ -1755,7 +1670,7 @@ function lockApp(){
     onEnter:async v=>{if(await checkPin(v)){ui.locked=false;ui.hiddenAt=0;render();return true;}return false;},
     onForgot:async()=>{
       if(!await confirmBox(t('forgotQ'),t('erase'))) return;
-      const lang=S.settings.lang;S=defaults();S.settings.lang=lang;save();ui.locked=false;closePad();ui.month=curYM();go('home');onboarding();
+      S=defaults();save();ui.locked=false;closePad();ui.month=curYM();go('home');onboarding();
     }});
 }
 function setupPin(){
@@ -1784,7 +1699,7 @@ async function shareOrDownload(blob,name){
   const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);return true;
 }
 async function exportJson(){
-  const ok=await shareOrDownload(new Blob([JSON.stringify({app:'masari',exported:new Date().toISOString(),data:S},null,1)],{type:'application/json'}),`masari-backup-${todayISO()}.json`);
+  const ok=await shareOrDownload(new Blob([JSON.stringify({app:'masari',exported:new Date().toISOString(),data:S},null,1)],{type:'application/json'}),`גיבוי-הכסף-שלי-${todayISO()}.json`);
   if(ok){S.settings.lastBackup=Date.now();save();render();toast(t('exported'));}
 }
 function exportCsv(){
@@ -1796,7 +1711,7 @@ function exportCsv(){
     const amt=x.type==='expense'?-x.amount:x.type==='saving'?-x.amount:+x.amount;
     rows.push([x.date,t(x.type),cat,round2(amt),x.note||''].map(q).join(','));
   }
-  shareOrDownload(new Blob(['\ufeff'+rows.join('\r\n')],{type:'text/csv'}),`masari-${todayISO()}.csv`);
+  shareOrDownload(new Blob(['\ufeff'+rows.join('\r\n')],{type:'text/csv'}),`הכסף-שלי-${todayISO()}.csv`);
 }
 /* add or update long-term accounts (pension, gemel…) from a small file, leaving all other data untouched */
 async function mergeAccounts(list){
@@ -1863,7 +1778,6 @@ document.addEventListener('click',async e=>{
     case 'newLoan': loanSheet();break;
     case 'editLoan':{const l=S.loans.find(x=>x.id===id);l&&loanSheet(l);break;}
     case 'budgets': budgetsSheet();break;
-    case 'lang': S.settings.lang=b.dataset.v;save();render();break;
     case 'theme': S.settings.theme=b.dataset.v;save();render();break;
     case 'export': exportJson();break;
     case 'nagLater': S.settings.nagUntil=Date.now()+7*864e5;save();render();break;
@@ -1874,7 +1788,7 @@ document.addEventListener('click',async e=>{
     case 'pinChange': verifyPin(setupPin);break;
     case 'pinOff': verifyPin(()=>{S.settings.pin=null;save();render();toast(t('pinRemoved'));});break;
     case 'reset':
-      if(await confirmBox(t('resetConfirm'),t('erase'))){const lang=S.settings.lang;S=defaults();S.settings.lang=lang;save();ui.month=curYM();go('home');onboarding();}
+      if(await confirmBox(t('resetConfirm'),t('erase'))){S=defaults();save();ui.month=curYM();go('home');onboarding();}
       break;
   }
 });

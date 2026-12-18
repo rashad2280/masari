@@ -1,6 +1,6 @@
-/* Offline support for مصاري — serves the app from cache, refreshes it in the background.
+/* Offline support for "הכסף שלי" — serves the app from cache, refreshes it in the background.
    User data is NOT here: it lives in localStorage on the device. */
-const CACHE = 'masari-v1';
+const CACHE = 'masari-v2';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
