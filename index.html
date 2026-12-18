@@ -396,7 +396,7 @@ input[type="date"].inp,input[type="month"].inp{display:flex;align-items:center;t
    All data lives in this device's localStorage. Nothing leaves the phone.
    ===================================================================== */
 const KEY = 'masari.v1';
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.3.1';
 
 /* ---------- i18n ---------- */
 const I18N = {
@@ -468,6 +468,8 @@ ar:{
   score:'علامتك المالية', scoreSub:'بتتحدّث مع كل تغيير', scoreDelta:d=>`${d>0?'▲':'▼'} ${Math.abs(d)} عن آخر تغيير`, scoreNeed:'ضيف مدخول ومصاريف عشان تطلعلك علامة',
   scoreNote:'هاي علامة داخلية محسوبة من البيانات بالتطبيق — مش تقييم ائتماني رسمي من البنك.', scoreHow:'كيف بتنحسب العلامة', improveMost:'أكثر إشي بيحسّنها:',
   grade_excellent:'ممتاز', grade_good:'منيح', grade_fair:'معقول', grade_weak:'بدها تحسين', grade_risk:'خطر',
+  f_pay:'نزول الديون', fx_pay:(k,a)=>`بـ ${k} من آخر 12 شهر الدين نزل (${a} بالمجموع)`, fx_payNew:n=>`· ${n===1?'شهر واحد':n+' شهور'} فيه قرض جديد`,
+  fx_noloans:'ما عليك قروض 🎉', fx_paidOff:'سكّرت كل القروض 🎉', tip_pay:'كمّل ادفع بوقتها — كل شهر الدين بينزل بيزيد العلامة. ابعد عن قروض جديدة', dropped12:'نزل الدين بآخر 12 شهر',
   f_save:'نسبة التوفير', f_emerg:'مصاري للطوارئ', f_debt:'عبء الدفعات', f_flow:'ثبات المصاري', f_long:'توفير طويل المدى',
   fx_save:p=>`بيضلّك ${p}% من المدخول بعد المصاريف (الهدف: 20%)`, fx_emerg:m=>`المصاري المتاحة بتكفّي ${m} شهور مصاريف (الهدف: 6)`,
   fx_debt:p=>`${p}% من المدخول بيروح لدفعات القروض (منيح: لحد 30%)`, fx_nodebt:'ما عندك دفعات قروض', fx_flow:(k,n)=>`بـ ${k} من آخر ${n} شهور فات أكثر من ما طلع`, fx_long:y=>`التوفير الطويل بيساوي ${y} سنين مدخول (الهدف: 1)`,
@@ -542,6 +544,8 @@ he:{
   score:'הציון הפיננסי שלך', scoreSub:'מתעדכן אחרי כל שינוי', scoreDelta:d=>`${d>0?'▲':'▼'} ${Math.abs(d)} מהשינוי האחרון`, scoreNeed:'הוסף הכנסות והוצאות כדי לקבל ציון',
   scoreNote:'זה ציון פנימי שמחושב מהנתונים באפליקציה — לא דירוג אשראי רשמי של הבנק.', scoreHow:'איך הציון מחושב', improveMost:'הכי כדאי לשפר:',
   grade_excellent:'מצוין', grade_good:'טוב', grade_fair:'סביר', grade_weak:'דורש שיפור', grade_risk:'בסיכון',
+  f_pay:'ירידה בחובות', fx_pay:(k,a)=>`ב-${k} מתוך 12 החודשים האחרונים יתרת החובות ירדה (ב-${a} סה״כ)`, fx_payNew:n=>`· ${n===1?'חודש אחד':n+' חודשים'} עם הלוואה חדשה`,
+  fx_noloans:'אין לך הלוואות 🎉', fx_paidOff:'סגרת את כל ההלוואות 🎉', tip_pay:'המשך לשלם בזמן — כל חודש שהחוב יורד מעלה את הציון. הימנע מהלוואות חדשות', dropped12:'ירידה בחוב ב-12 החודשים האחרונים',
   f_save:'שיעור חיסכון', f_emerg:'כרית ביטחון', f_debt:'נטל החזרים', f_flow:'יציבות תזרים', f_long:'חיסכון לטווח ארוך',
   fx_save:p=>`נשאר לך ${p}% מההכנסה אחרי ההוצאות (יעד: 20%)`, fx_emerg:m=>`הכסף הנזיל מכסה ${m} חודשי הוצאות (יעד: 6)`,
   fx_debt:p=>`${p}% מההכנסה הולך להחזרי הלוואות (טוב: עד 30%)`, fx_nodebt:'אין לך החזרי הלוואות', fx_flow:(k,n)=>`ב-${k} מתוך ${n} החודשים האחרונים נכנס יותר ממה שיצא`, fx_long:y=>`החיסכון לטווח ארוך שווה ${y} שנות הכנסה (יעד: 1)`,
@@ -647,12 +651,15 @@ function migrate(d){
     goals:Array.isArray(d.goals)?d.goals:[],loans:Array.isArray(d.loans)?d.loans:[],owed:Array.isArray(d.owed)?d.owed:[],
     budgets:d.budgets&&typeof d.budgets==='object'?d.budgets:{},gen:d.gen&&typeof d.gen==='object'?d.gen:{}};
 }
+// older versions froze a typed bank balance: start counting payments from today
+function fixLoanBal(st){let ch=false;for(const l of st.loans){if(+l.balNow>0&&l.balMade==null){l.balMade=madeNow(l,loanParams(l).n);ch=true;}}return ch;}
 function load(){
   try{const raw=localStorage.getItem(KEY);if(raw) return migrate(JSON.parse(raw));}catch(e){console.warn(e);}
   return defaults();
 }
 let S = load();
 let persistAsked=false;
+if(fixLoanBal(S)) try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
 function save(){
   try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast(t('saveErr'));}
   if(!persistAsked&&navigator.storage&&navigator.storage.persist){persistAsked=true;navigator.storage.persist().catch(()=>{});}
@@ -688,14 +695,39 @@ const pct = (a,b)=>b>0?Math.round(a/b*100):0;
 /* ---------- Domain: loans ---------- */
 function calcPmt(P,r,n){if(n<=0) return 0;if(r===0) return P/n;return P*r/(1-Math.pow(1+r,-n));}
 function balAfter(P,r,pmt,k){if(k<=0) return P;if(r===0) return Math.max(0,P-pmt*k);const f=Math.pow(1+r,k);return Math.max(0,P*f-pmt*(f-1)/r);}
-function loanInfo(l){
+function loanParams(l){
   const P=+l.principal||0,n=Math.max(1,Math.round(+l.months||1)),r=(+l.rate||0)/1200;
   const calc=calcPmt(P,r,n);const pmt=(+l.payment>0)?+l.payment:calc;
-  const now=new Date();
-  let made=monthDiff(l.start,curYM())+(now.getDate()>=(+l.day||1)?1:0);made=clamp(made,0,n);
-  let bal=balAfter(P,r,pmt,made);
-  if(l.balNow>0) bal=+l.balNow;
-  if(made>=n) bal=0;
+  return {P,n,r,calc,pmt};
+}
+// payments made so far (this month's counts once its payment day has come)
+function madeNow(l,n){return clamp(monthDiff(l.start,curYM())+(new Date().getDate()>=(+l.day||1)?1:0),0,n);}
+// balance after k payments. A balance typed from the bank statement (balNow, entered after balMade payments)
+// is carried forward with the same rate and payment, and scales the schedule for the months before it.
+function balAtMade(l,k,p){
+  if(k>=p.n) return 0;
+  if(+l.balNow>0){
+    const k0=l.balMade!=null?clamp(+l.balMade,0,p.n):k;
+    if(k>=k0) return balAfter(+l.balNow,p.r,p.pmt,k-k0);
+    const s0=balAfter(p.P,p.r,p.pmt,k0);return s0>0?balAfter(p.P,p.r,p.pmt,k)*(+l.balNow)/s0:0;
+  }
+  return balAfter(p.P,p.r,p.pmt,k);
+}
+// total loan balance at the end of month ym (for the current month: as of today)
+function debtAt(ym){
+  const cm=curYM();
+  return sum(S.loans,l=>{const p=loanParams(l);const d=monthDiff(l.start,ym);if(d<0) return 0;
+    return balAtMade(l,ym===cm?madeNow(l,p.n):clamp(d+1,0,p.n),p);});
+}
+function debtTrend(){
+  const cm=curYM();const ser=[];for(let i=12;i>=0;i--) ser.push(debtAt(addMonths(cm,-i)));
+  let down=0,up=0,drop=0;for(let i=1;i<ser.length;i++){if(ser[i]<ser[i-1]-0.5){down++;drop+=ser[i-1]-ser[i];}else if(ser[i]>ser[i-1]+0.5) up++;}
+  return {down,up,drop,now:ser[12],had:ser.some(v=>v>0.5)};
+}
+function loanInfo(l){
+  const {P,n,r,calc,pmt}=loanParams(l);
+  const made=madeNow(l,n);
+  const bal=balAtMade(l,made,{P,n,r,pmt});
   const endYM=addMonths(l.start,n-1);
   const totalPaid=pmt*n;const totalInterest=Math.max(0,totalPaid-P);
   const left=n-made;
@@ -773,10 +805,12 @@ function finScore(){
   const debtPay=sum(S.loans.map(loanInfo).filter(i=>i.left>0),i=>i.pmt);const dRatio=avgInc>0?debtPay/avgInc:1;
   const good=months.filter(m=>m.inc>=m.exp).length;
   const longR=avgInc>0?longSavings()/(avgInc*12):0;
+  const tr=debtTrend();const net=clamp(tr.down-tr.up,0,12);const noDebt=tr.now<=0.5;
   const f=[
-    {k:'save',max:25,p:25*clamp(rate/0.2,0,1),txt:t('fx_save',Math.round(rate*100))},
-    {k:'emerg',max:25,p:25*clamp(cover/6,0,1),txt:t('fx_emerg',Math.max(0,round1(cover)))},
-    {k:'debt',max:20,p:20*clamp((0.6-dRatio)/0.3,0,1),txt:debtPay>0?t('fx_debt',Math.round(dRatio*100)):t('fx_nodebt')},
+    {k:'save',max:20,p:20*clamp(rate/0.2,0,1),txt:t('fx_save',Math.round(rate*100))},
+    {k:'emerg',max:20,p:20*clamp(cover/6,0,1),txt:t('fx_emerg',Math.max(0,round1(cover)))},
+    {k:'debt',max:15,p:15*clamp((0.6-dRatio)/0.3,0,1),txt:debtPay>0?t('fx_debt',Math.round(dRatio*100)):t('fx_nodebt')},
+    {k:'pay',max:15,p:noDebt?15:15*net/12,txt:noDebt?(tr.had?t('fx_paidOff'):t('fx_noloans')):t('fx_pay',tr.down,fmt(Math.max(0,tr.drop),{dec:false}))+(tr.up?' '+t('fx_payNew',tr.up):'')},
     {k:'flow',max:15,p:15*good/n,txt:t('fx_flow',good,n)},
     {k:'long',max:15,p:15*clamp(longR,0,1),txt:t('fx_long',round1(longR))},
   ];
@@ -1094,6 +1128,7 @@ function viewLoans(){
   out+=`<div class="stack fade-in"><section class="hero debt">
     <div class="hero-top"><span>${esc(t('debtTotal'))}</span>${free?`<span class="hero-chip">${esc(t('debtFree',monthLabel(free)))}</span>`:''}</div>
     <div class="hero-amt">${bigMoney(debt)}</div>
+    ${(()=>{const tr=debtTrend();return tr.drop>0.5?`<div class="hero-top" style="margin:-8px 0 14px"><span>▼ <bdi dir="ltr">${esc(fmt(tr.drop,{dec:false}))}</bdi> ${esc(t('dropped12'))}</span></div>`:'';})()}
     <div class="hero-stats"><div class="hero-stat"><small>${esc(t('monthlyPayments'))}</small><b>${money(monthly,{dec:false})}</b></div>
     <div class="hero-stat"><small>${esc(t('interestLeft'))}</small><b>${money(sum(infos,x=>x.i.interestLeft),{dec:false})}</b></div></div>
   </section>`;
@@ -1494,7 +1529,7 @@ function moveSheet(g,dir){
 /* ----- Loan sheet ----- */
 function loanSheet(l){
   const isNew=!l;
-  const st=l?{kind:l.kind,name:l.name||'',principal:amtStr(l.principal),rate:amtStr(l.rate),termUnit:l.months%12===0&&l.months>=24?'y':'m',term:'',start:l.start,payment:l.payment>0?amtStr(l.payment):'',day:l.day||1,autoTx:!!l.autoTx,balNow:l.balNow>0?amtStr(l.balNow):''}
+  const st=l?{kind:l.kind,name:l.name||'',principal:amtStr(l.principal),rate:amtStr(l.rate),termUnit:l.months%12===0&&l.months>=24?'y':'m',term:'',start:l.start,payment:l.payment>0?amtStr(l.payment):'',day:l.day||1,autoTx:!!l.autoTx,balNow:l.balNow>0?amtStr(Math.round(loanInfo(l).bal)):''}
             :{kind:'mortgage',name:'',principal:'',rate:'',termUnit:'y',term:'',start:curYM(),payment:'',day:10,autoTx:true,balNow:''};
   if(l) st.term=String(st.termUnit==='y'?l.months/12:l.months);
   let err='';
@@ -1531,10 +1566,13 @@ function loanSheet(l){
         if(!(d.principal>0)){err=t('needAmount');return api.render();}
         if(!(d.months>0)){err=t('needTerm');return api.render();}
         const data={kind:st.kind,name:st.name.trim(),...d,autoTx:st.autoTx};
-        if(isNew){S.loans.push({id:uid(),trackFrom:curYM(),...data});}
+        const balAt=x=>{if(+x.balNow>0) x.balMade=madeNow(x,loanParams(x).n);else delete x.balMade;};
+        if(isNew){const nl={id:uid(),trackFrom:curYM(),...data};balAt(nl);S.loans.push(nl);}
         else{
           const wasAuto=!!l.autoTx;
+          const shown=loanInfo(l).bal,balEdited=Math.abs((+d.balNow||0)-(+l.balNow||0))>0.005||(d.balNow>0&&l.balMade==null);
           Object.assign(l,data);
+          if(balEdited) balAt(l);else if(+l.balNow>0&&Math.abs(loanInfo(l).bal-shown)>0.5){l.balNow=round2(shown);l.balMade=madeNow(l,loanParams(l).n);}
           const cm=curYM();const cur=S.tx.find(x=>x.loanId===l.id&&x.date.startsWith(cm));
           if(cur){if(!l.autoTx){S.tx=S.tx.filter(x=>x!==cur);delete S.gen[`l:${l.id}:${cm}`];}else Object.assign(cur,{amount:loanInfo(l).pmt,cat:loanCat(l),note:l.name,date:`${cm}-${pad(Math.min(l.day,dim(cm)))}`});}
           if(l.autoTx&&!wasAuto) l.trackFrom=cm;
