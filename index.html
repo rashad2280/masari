@@ -81,6 +81,10 @@ small{font-size:13px;color:var(--ink2)}
 .mswitch button{height:38px;min-width:42px;border-radius:12px;display:grid;place-items:center;color:var(--ink2)}
 .mswitch button:active{background:var(--card2)}
 .mswitch .mlabel{flex:1;font-weight:700;color:var(--ink);font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
+.mswitch .ml-col{display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.25}
+.mswitch .ml-col > span{display:flex;align-items:center;gap:8px}
+.mswitch .mrange{font-size:11.5px;font-weight:600;color:var(--ink3)}
+.close-sel{height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:15px;padding:0 8px;font-family:inherit}
 .mswitch .mlabel .now-dot{font-size:11px;font-weight:600;color:var(--brand-ink);background:var(--brand-soft);padding:2px 8px;border-radius:99px}
 .mswitch svg{width:20px;height:20px}
 
@@ -396,7 +400,7 @@ input[type="date"].inp,input[type="month"].inp{display:flex;align-items:center;t
    All data lives in this device's localStorage. Nothing leaves the phone.
    ===================================================================== */
 const KEY = 'masari.v1';
-const APP_VERSION = '1.3.1';
+const APP_VERSION = '1.4.0';
 
 /* ---------- i18n ---------- */
 const I18N = {
@@ -432,6 +436,7 @@ ar:{
   newLoan:'قرض / مشكنتا جديدة', editLoan:'تعديل القرض', loanType:'النوع', loanName:'الاسم', loanNamePh:'مثلاً: مشكنتا البنك', principal:'مبلغ القرض الأصلي', annualRate:'فائدة سنوية %', term:'المدة', years:'سنين', months:'شهور', firstPay:'أول دفعة', payment:'الدفعة الشهرية', paymentPh:'محسوبة تلقائياً', payDay:'يوم الخصم', autoTx:'سجّل الدفعة كمصروف تلقائياً كل شهر', balNow:'الرصيد الحالي حسب البنك (اختياري)', balNowHint:'بالمشكنتا المربوطة بالمدد (צמוד) الرصيد بيتغير — حط الرقم من كشف البنك',
   calcPayment:'الدفعة الشهرية', totalInterest:'مجموع الفائدة', totalPaid:'مجموع كل الدفعات', lastPay:'آخر دفعة', balToday:'الرصيد اليوم',
   budgetsTitle:'ميزانية شهرية لكل صنف', budgetsHint:'اترك فاضي إذا ما بدك سقف',
+  closeDay:'الشهر بيسكّر بـ', closeEnd:'آخر الشهر', closeCal:'كل شهر من 1 لآخره', closeSub:(m,r)=>`${m}: ${r}`,
   lang:'اللغة', theme:'المظهر', themeAuto:'تلقائي', themeLight:'فاتح', themeDark:'غامق', currency:'العملة', general2:'عام',
   data:'البيانات والنسخ الاحتياطي', exportJson:'حفظ نسخة احتياطية', exportJsonSub:'ملف بتقدر تحفظه بـ Files أو ترسله لحالك', importJson:'استرجاع من نسخة', exportCsv:'تصدير لإكسل (CSV)', lastBackup:'آخر نسخة', never:'ولا مرة', budgetsRow:'الميزانية لكل صنف',
   storage:'التخزين', storageOk:'محفوظة على الجهاز بشكل دائم ✓', storageMaybe:'محفوظة على الجهاز', storageTip:'ضيف التطبيق للشاشة الرئيسية واحفظ نسخة احتياطية كل فترة',
@@ -508,6 +513,7 @@ he:{
   newLoan:'הלוואה / משכנתא חדשה', editLoan:'עריכת הלוואה', loanType:'סוג', loanName:'שם', loanNamePh:'לדוגמה: משכנתא בבנק', principal:'סכום ההלוואה המקורי', annualRate:'ריבית שנתית %', term:'תקופה', years:'שנים', months:'חודשים', firstPay:'תשלום ראשון', payment:'החזר חודשי', paymentPh:'מחושב אוטומטית', payDay:'יום החיוב', autoTx:'רשום את ההחזר כהוצאה אוטומטית כל חודש', balNow:'יתרה נוכחית לפי הבנק (לא חובה)', balNowHint:'במשכנתא צמודה למדד היתרה משתנה — הזן את הנתון מדוח הבנק',
   calcPayment:'החזר חודשי', totalInterest:'סך הריבית', totalPaid:'סך כל התשלומים', lastPay:'תשלום אחרון', balToday:'יתרה היום',
   budgetsTitle:'תקציב חודשי לכל קטגוריה', budgetsHint:'השאר ריק אם אין תקרה',
+  closeDay:'סגירת החודש ב-', closeEnd:'סוף החודש', closeCal:'כל חודש מה-1 עד סופו', closeSub:(m,r)=>`${m}: ${r}`,
   lang:'שפה', theme:'מראה', themeAuto:'אוטומטי', themeLight:'בהיר', themeDark:'כהה', currency:'מטבע', general2:'כללי',
   data:'נתונים וגיבוי', exportJson:'שמירת גיבוי', exportJsonSub:'קובץ שאפשר לשמור ב-Files או לשלוח לעצמך', importJson:'שחזור מגיבוי', exportCsv:'ייצוא לאקסל (CSV)', lastBackup:'גיבוי אחרון', never:'אף פעם', budgetsRow:'תקציב לכל קטגוריה',
   storage:'אחסון', storageOk:'שמור במכשיר באופן קבוע ✓', storageMaybe:'שמור במכשיר', storageTip:'הוסף את האפליקציה למסך הבית ושמור גיבוי מדי פעם',
@@ -618,8 +624,16 @@ const $ = (s,r=document)=>r.querySelector(s);
 const pad = n=>String(n).padStart(2,'0');
 const ymOf = d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}`;
 const isoOf = d=>`${ymOf(d)}-${pad(d.getDate())}`;
-const curYM = ()=>ymOf(new Date());
+const calYM = ()=>ymOf(new Date());          // calendar month (loan payments, debt history)
 const todayISO = ()=>isoOf(new Date());
+/* Budget month: with a closing day C, month M runs from (M-1)/C+1 to M/C. C=0 means calendar months. */
+const closeDay = ()=>{let c=0;try{c=Math.round(+S.settings.closeDay||0);}catch(e){}return c>=1&&c<=28?c:0;};
+const perOf = iso=>{const ym=iso.slice(0,7),c=closeDay();return c&&+iso.slice(8,10)>c?addMonths(ym,1):ym;};
+const curYM = ()=>perOf(todayISO());          // the budget month we are in now
+function perRange(ym){const c=closeDay();if(!c) return {from:`${ym}-01`,to:`${ym}-${pad(dim(ym))}`};
+  const pm=addMonths(ym,-1);return {from:c+1>dim(pm)?`${ym}-01`:`${pm}-${pad(c+1)}`,to:`${ym}-${pad(c)}`};}
+// the date in budget month ym of something that happens every month on day d
+function dateInPer(ym,d){const c=closeDay();d=clamp(+d||1,1,31);const m=c&&d>c?addMonths(ym,-1):ym;return `${m}-${pad(Math.min(d,dim(m)))}`;}
 const addMonths = (ym,k)=>{let [y,m]=ym.split('-').map(Number);const t=y*12+(m-1)+k;return `${Math.floor(t/12)}-${pad(t%12+1)}`;};
 const monthDiff = (a,b)=>{const [ya,ma]=a.split('-').map(Number),[yb,mb]=b.split('-').map(Number);return (yb-ya)*12+(mb-ma);};
 const dim = ym=>{const [y,m]=ym.split('-').map(Number);return new Date(y,m,0).getDate();};
@@ -642,10 +656,22 @@ function parseAmt(v){
 const amtStr = n=>(n||n===0)&&!isNaN(n)&&n!==''?String(round2(n)):'';
 
 /* ---------- State ---------- */
-const defaults = ()=>({v:1,settings:{lang:'ar',theme:'auto',cur:'₪',lastBackup:null,nagUntil:null,onboarded:false},
+const defaults = ()=>({v:1,settings:{lang:'ar',theme:'auto',cur:'₪',closeDay:20,perV:1,lastBackup:null,nagUntil:null,onboarded:false},
   tx:[],recurring:[],goals:[],loans:[],owed:[],budgets:{},gen:{}});
+let migSave=false;
 function migrate(d){
   const b=defaults();
+  const o=migrate0(d,b);
+  // before v1.4 a fixed item's start/end were the calendar months of its first/last entry; now they are budget months
+  if(!(d.settings&&d.settings.perV)){
+    const c=+o.settings.closeDay>=1&&+o.settings.closeDay<=28?+o.settings.closeDay:0;
+    const conv=(ym,day)=>{if(!c||!/^\d{4}-\d{2}$/.test(ym||'')) return ym;return Math.min(+day||1,dim(ym))>c?addMonths(ym,1):ym;};
+    for(const r of o.recurring){r.start=conv(r.start,r.day);if(r.end) r.end=conv(r.end,r.day);}
+    migSave=true;
+  }
+  return o;
+}
+function migrate0(d,b){
   return {...b,...d,settings:{...b.settings,...(d.settings||{})},
     tx:Array.isArray(d.tx)?d.tx:[],recurring:Array.isArray(d.recurring)?d.recurring:[],
     goals:Array.isArray(d.goals)?d.goals:[],loans:Array.isArray(d.loans)?d.loans:[],owed:Array.isArray(d.owed)?d.owed:[],
@@ -659,7 +685,7 @@ function load(){
 }
 let S = load();
 let persistAsked=false;
-if(fixLoanBal(S)) try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
+if(fixLoanBal(S)||migSave) try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
 function save(){
   try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast(t('saveErr'));}
   if(!persistAsked&&navigator.storage&&navigator.storage.persist){persistAsked=true;navigator.storage.persist().catch(()=>{});}
@@ -701,7 +727,7 @@ function loanParams(l){
   return {P,n,r,calc,pmt};
 }
 // payments made so far (this month's counts once its payment day has come)
-function madeNow(l,n){return clamp(monthDiff(l.start,curYM())+(new Date().getDate()>=(+l.day||1)?1:0),0,n);}
+function madeNow(l,n){return clamp(monthDiff(l.start,calYM())+(new Date().getDate()>=(+l.day||1)?1:0),0,n);}
 // balance after k payments. A balance typed from the bank statement (balNow, entered after balMade payments)
 // is carried forward with the same rate and payment, and scales the schedule for the months before it.
 function balAtMade(l,k,p){
@@ -715,12 +741,12 @@ function balAtMade(l,k,p){
 }
 // total loan balance at the end of month ym (for the current month: as of today)
 function debtAt(ym){
-  const cm=curYM();
+  const cm=calYM();
   return sum(S.loans,l=>{const p=loanParams(l);const d=monthDiff(l.start,ym);if(d<0) return 0;
     return balAtMade(l,ym===cm?madeNow(l,p.n):clamp(d+1,0,p.n),p);});
 }
 function debtTrend(){
-  const cm=curYM();const ser=[];for(let i=12;i>=0;i--) ser.push(debtAt(addMonths(cm,-i)));
+  const cm=calYM();const ser=[];for(let i=12;i>=0;i--) ser.push(debtAt(addMonths(cm,-i)));
   let down=0,up=0,drop=0;for(let i=1;i<ser.length;i++){if(ser[i]<ser[i-1]-0.5){down++;drop+=ser[i-1]-ser[i];}else if(ser[i]>ser[i-1]+0.5) up++;}
   return {down,up,drop,now:ser[12],had:ser.some(v=>v>0.5)};
 }
@@ -741,12 +767,12 @@ function materialize(){
   const now=curYM();let changed=false;
   for(const r of S.recurring){
     if(!r.start) continue;
-    const last=(r.end&&r.end<now)?r.end:now;let ym=r.start,guard=0;
-    while(ym<=last&&guard++<600){
-      const k=`r:${r.id}:${ym}`;
-      if(!S.gen[k]){
+    const last=(r.end&&r.end<now)?r.end:now;let ym=addMonths(r.start,-1),guard=0;
+    while(ym<=now&&guard++<600){
+      const date=`${ym}-${pad(Math.min(+r.day||1,dim(ym)))}`,p=perOf(date),k=`r:${r.id}:${ym}`;
+      if(p>=r.start&&p<=last&&!S.gen[k]){
         S.tx.push({id:uid(),type:r.type,amount:r.type==='saving'?Math.abs(+r.amount):+r.amount,cat:r.type==='saving'?null:r.cat,goalId:r.type==='saving'?(r.goalId||null):null,
-          date:`${ym}-${pad(Math.min(+r.day||1,dim(ym)))}`,note:r.note||'',recId:r.id,ts:Date.now()});
+          date,note:r.note||'',recId:r.id,ts:Date.now()});
         S.gen[k]=1;changed=true;
       }
       ym=addMonths(ym,1);
@@ -757,9 +783,9 @@ function materialize(){
     const li=loanInfo(l);
     let ym=l.start>l.trackFrom?l.start:l.trackFrom;const last=li.endYM<now?li.endYM:now;let guard=0;
     while(ym<=last&&guard++<600){
-      const k=`l:${l.id}:${ym}`;
-      if(!S.gen[k]){
-        S.tx.push({id:uid(),type:'expense',amount:li.pmt,cat:loanCat(l),date:`${ym}-${pad(Math.min(+l.day||1,dim(ym)))}`,note:l.name||'',loanId:l.id,ts:Date.now()});
+      const k=`l:${l.id}:${ym}`,date=`${ym}-${pad(Math.min(+l.day||1,dim(ym)))}`;
+      if(!S.gen[k]&&perOf(date)<=now){
+        S.tx.push({id:uid(),type:'expense',amount:li.pmt,cat:loanCat(l),date,note:l.name||'',loanId:l.id,ts:Date.now()});
         S.gen[k]=1;changed=true;
       }
       ym=addMonths(ym,1);
@@ -770,7 +796,7 @@ function materialize(){
 }
 
 /* ---------- Domain: aggregates ---------- */
-function monthTx(ym){return S.tx.filter(x=>x.date&&x.date.startsWith(ym));}
+function monthTx(ym){const {from,to}=perRange(ym);return S.tx.filter(x=>x.date&&x.date>=from&&x.date<=to);}
 function monthSum(ym){
   let inc=0,exp=0,sav=0;const byCat={};
   for(const x of monthTx(ym)){
@@ -836,11 +862,12 @@ function appbar(title,{gear=true,back=false}={}){
   <div class="appbar-end">${!back&&S.settings.pin?`<button class="icon-btn" data-act="lockNow" aria-label="${esc(t('pinLockNow'))}" title="${esc(t('pinLockNow'))}">${ICON.lock}</button>`:''}
   ${back?`<button class="icon-btn" data-act="go" data-view="home" aria-label="${esc(t('home'))}">${ICON.chevR}</button>`:gear?`<button class="icon-btn" data-act="go" data-view="settings" aria-label="${esc(t('settings'))}">${ICON.gear}</button>`:''}</div></header>`;
 }
+function rangeTxt(ym){const {from,to}=perRange(ym);return `${shortDate(from)} – ${shortDate(to)}`;}
 function monthSwitch(){
   const isNow=ui.month===curYM();
   return `<div class="mswitch">
     <button data-act="mprev" aria-label="${esc(t('prevMonth'))}">${ICON.chevR}</button>
-    <button class="mlabel" data-act="mnow">${esc(monthLabel(ui.month))}${isNow?`<span class="now-dot">${esc(t('now'))}</span>`:''}</button>
+    <button class="mlabel" data-act="mnow"><span class="ml-col"><span>${esc(monthLabel(ui.month))}${isNow?`<span class="now-dot">${esc(t('now'))}</span>`:''}</span>${closeDay()?`<small class="mrange">${esc(rangeTxt(ui.month))}</small>`:''}</span></button>
     <button data-act="mnext" aria-label="${esc(t('nextMonth'))}">${ICON.chevL}</button></div>`;
 }
 function deltaTxt(cur,prev){
@@ -1179,6 +1206,8 @@ function viewSettings(){
   <div class="group">
     <div class="set"><span class="ic">🌐</span><span class="tx">${esc(t('lang'))}</span><div class="seg">${segBtn('lang','ar',L(),'عربي')}${segBtn('lang','he',L(),'עברית')}</div></div>
     <div class="set"><span class="ic">🌓</span><span class="tx">${esc(t('theme'))}</span><div class="seg">${segBtn('theme','auto',S.settings.theme,t('themeAuto'))}${segBtn('theme','light',S.settings.theme,t('themeLight'))}${segBtn('theme','dark',S.settings.theme,t('themeDark'))}</div></div>
+    <div class="set"><span class="ic">🗓️</span><span class="tx">${esc(t('closeDay'))}<small>${esc(closeDay()?t('closeSub',monthLabel(curYM()),rangeTxt(curYM())):t('closeCal'))}</small></span>
+      <select class="close-sel" id="close-in" aria-label="${esc(t('closeDay'))}"><option value="0"${closeDay()?'':' selected'}>${esc(t('closeEnd'))}</option>${Array.from({length:28},(_,i)=>i+1).map(d=>`<option value="${d}"${closeDay()===d?' selected':''}>${d}</option>`).join('')}</select></div>
     <div class="set"><span class="ic">💱</span><span class="tx">${esc(t('currency'))}</span><input class="cur-input" id="cur-in" value="${esc(S.settings.cur)}" maxlength="3" aria-label="${esc(t('currency'))}"></div>
     <button class="set" data-act="budgets"><span class="ic">🎯</span><span class="tx">${esc(t('budgetsRow'))}</span><span class="end">${ICON.chevL.replace('<svg','<svg width="18" height="18"')}</span></button>
   </div>
@@ -1221,6 +1250,7 @@ function render(){
   renderTabbar();
   if(ui.view==='settings'){
     const ci=$('#cur-in');ci&&ci.addEventListener('change',()=>{S.settings.cur=ci.value.trim()||'₪';save();render();});
+    const cd=$('#close-in');cd&&cd.addEventListener('change',()=>{S.settings.closeDay=+cd.value||0;ui.month=curYM();lastYM=curYM();materialize();save();render();toast(t('savedOk'));});
     if(navigator.storage&&navigator.storage.persisted) navigator.storage.persisted().then(p=>{const el=$('#persist-state');if(el&&p) el.textContent=t('storageOk');}).catch(()=>{});
   }
 }
@@ -1273,7 +1303,7 @@ const amtBox=(id,val)=>`<div class="amt-box"><span class="c">${esc(S.settings.cu
 const fld=(label,inner)=>`<div class="fld"><span class="lab">${esc(label)}</span>${inner}</div>`;
 const segS=(key,opts,cur,big)=>`<div class="seg${big?' big':''}">${opts.map(([v,l])=>`<button type="button" class="${cur===v?'on':''}" data-s="${key}" data-v="${v}">${esc(l)}</button>`).join('')}</div>`;
 const sw=(id,on,label)=>`<label class="switch-row"><span>${esc(label)}</span><span class="switch"><input type="checkbox" id="${id}" ${on?'checked':''}><span></span></span></label>`;
-function defaultDate(){const now=curYM();if(ui.month===now) return todayISO();const d=Math.min(new Date().getDate(),dim(ui.month));return `${ui.month}-${pad(d)}`;}
+function defaultDate(){const now=curYM();if(ui.month===now) return todayISO();return dateInPer(ui.month,new Date().getDate());}
 function goalChips(cur){
   return `<div class="cats">${S.goals.filter(g=>!isSnap(g)).map(g=>`<button type="button" class="cat ${cur===g.id?'on':''}" data-s="goal" data-v="${g.id}"><span class="e">${g.emoji||'🎯'}</span>${esc(g.name)}</button>`).join('')}
   <button type="button" class="cat ${!cur?'on':''}" data-s="goal" data-v=""><span class="e">🐷</span>${esc(t('general'))}</button></div>`;
@@ -1316,7 +1346,7 @@ function txSheet(tx,preset={}){
         const rec={type:st.type,amount:st.type==='saving'&&st.dir==='out'?-amt:amt,cat:st.type==='saving'?null:st.cat,goalId:st.type==='saving'?(st.goalId||null):null,date:st.date,note:st.note.trim()};
         if(isNew){
           if(st.repeat){
-            const r={id:uid(),type:rec.type,amount:Math.abs(rec.amount),cat:rec.cat,goalId:rec.goalId,day:+st.date.slice(8,10),start:st.date.slice(0,7),end:null,note:rec.note};
+            const r={id:uid(),type:rec.type,amount:Math.abs(rec.amount),cat:rec.cat,goalId:rec.goalId,day:+st.date.slice(8,10),start:perOf(st.date),end:null,note:rec.note};
             if(rec.type==='saving'&&rec.amount<0){/* withdrawals don't repeat */ S.tx.push({id:uid(),...rec,ts:Date.now()});}
             else{S.recurring.push(r);materialize();}
           }else S.tx.push({id:uid(),...rec,ts:Date.now()});
@@ -1366,14 +1396,15 @@ function fixedSheet(r){
         else{
           Object.assign(r,data);
           // keep this month's auto entry in sync with the edited rule
-          const cm=curYM();const cur=S.tx.find(x=>x.recId===r.id&&x.date.startsWith(cm));
-          if(cur) Object.assign(cur,{type:data.type,amount:data.amount,cat:data.cat,goalId:data.goalId,note:data.note,date:`${cm}-${pad(Math.min(day,dim(cm)))}`});
+          const cm=curYM();const cur=S.tx.find(x=>x.recId===r.id&&perOf(x.date)===cm);
+          if(cur){const nd=dateInPer(cm,day);if(nd.slice(0,7)!==cur.date.slice(0,7)){delete S.gen[`r:${r.id}:${cur.date.slice(0,7)}`];S.gen[`r:${r.id}:${nd.slice(0,7)}`]=1;}
+            Object.assign(cur,{type:data.type,amount:data.amount,cat:data.cat,goalId:data.goalId,note:data.note,date:nd});}
         }
         materialize();save();api.close();render();toast(t('savedOk'));
       }
       else if(a==='del'){
         if(!await confirmBox(t('delFixedQ'),t('delete'))) return;
-        const cm=curYM();S.tx=S.tx.filter(x=>!(x.recId===r.id&&x.date>=`${cm}-01`));
+        const cm=curYM();S.tx=S.tx.filter(x=>!(x.recId===r.id&&x.date>=perRange(cm).from));
         S.recurring=S.recurring.filter(x=>x!==r);save();api.close();render();toast(t('deleted'));
       }
     }});
@@ -1411,7 +1442,7 @@ function goalSheet(g,kind){
         if(isNew){acc={id:uid(),kind:st.kind,name:st.name.trim(),emoji:st.emoji,balance:bal,asOf,hist:[{d:asOf,a:bal}]};S.goals.push(acc);}
         else{
           if(!isSnap(acc)){ // converting a deposit-based goal: stop its monthly auto-deposit
-            const r=goalRule(acc);if(r){r.end=addMonths(curYM(),-1);const cm=curYM();S.tx=S.tx.filter(x=>!(x.recId===r.id&&x.date>=`${cm}-01`));if(r.end<r.start) S.recurring=S.recurring.filter(x=>x!==r);}
+            const r=goalRule(acc);if(r){r.end=addMonths(curYM(),-1);const cm=curYM();S.tx=S.tx.filter(x=>!(x.recId===r.id&&x.date>=perRange(cm).from));if(r.end<r.start) S.recurring=S.recurring.filter(x=>x!==r);}
             S.tx.forEach(x=>{if(x.goalId===acc.id) x.goalId=null;});
           }
           const h=acc.hist||[];if(+acc.balance!==bal||acc.asOf!==asOf){const last=h[h.length-1];if(last&&last.d===asOf) last.a=bal;else h.push({d:asOf,a:bal});}
@@ -1427,16 +1458,16 @@ function goalSheet(g,kind){
         else Object.assign(goal,{kind:'goal',name:st.name.trim(),emoji:st.emoji,target,initial});
         const r=goalRule(goal);
         if(monthly>0){
-          if(r){r.amount=monthly;const cm=curYM();const cur=S.tx.find(x=>x.recId===r.id&&x.date.startsWith(cm));if(cur) cur.amount=monthly;}
+          if(r){r.amount=monthly;const cm=curYM();const cur=S.tx.find(x=>x.recId===r.id&&perOf(x.date)===cm);if(cur) cur.amount=monthly;}
           else{const sal=S.recurring.find(x=>x.type==='income'&&x.cat==='salary');S.recurring.push({id:uid(),type:'saving',amount:monthly,cat:null,goalId:goal.id,day:sal?sal.day:1,start:curYM(),end:null,note:''});}
-        }else if(r){r.end=addMonths(curYM(),-1);const cm=curYM();S.tx=S.tx.filter(x=>!(x.recId===r.id&&x.date>=`${cm}-01`));if(r.end<r.start) S.recurring=S.recurring.filter(x=>x!==r);}
+        }else if(r){r.end=addMonths(curYM(),-1);const cm=curYM();S.tx=S.tx.filter(x=>!(x.recId===r.id&&x.date>=perRange(cm).from));if(r.end<r.start) S.recurring=S.recurring.filter(x=>x!==r);}
         materialize();save();api.close();render();toast(t('savedOk'));
       }
       else if(a==='del'){
         if(!await confirmBox(isSnap(g)?t('delAccQ'):t('delGoalQ'),t('delete'))) return;
         S.tx.forEach(x=>{if(x.goalId===g.id) x.goalId=null;});
         const cm=curYM();
-        S.recurring.filter(r=>r.goalId===g.id).forEach(r=>{S.tx=S.tx.filter(x=>!(x.recId===r.id&&x.date>=`${cm}-01`));});
+        S.recurring.filter(r=>r.goalId===g.id).forEach(r=>{S.tx=S.tx.filter(x=>!(x.recId===r.id&&x.date>=perRange(cm).from));});
         S.recurring=S.recurring.filter(r=>r.goalId!==g.id);
         S.goals=S.goals.filter(x=>x!==g);save();api.close();render();toast(t('deleted'));
       }
@@ -1530,10 +1561,10 @@ function moveSheet(g,dir){
 function loanSheet(l){
   const isNew=!l;
   const st=l?{kind:l.kind,name:l.name||'',principal:amtStr(l.principal),rate:amtStr(l.rate),termUnit:l.months%12===0&&l.months>=24?'y':'m',term:'',start:l.start,payment:l.payment>0?amtStr(l.payment):'',day:l.day||1,autoTx:!!l.autoTx,balNow:l.balNow>0?amtStr(Math.round(loanInfo(l).bal)):''}
-            :{kind:'mortgage',name:'',principal:'',rate:'',termUnit:'y',term:'',start:curYM(),payment:'',day:10,autoTx:true,balNow:''};
+            :{kind:'mortgage',name:'',principal:'',rate:'',termUnit:'y',term:'',start:calYM(),payment:'',day:10,autoTx:true,balNow:''};
   if(l) st.term=String(st.termUnit==='y'?l.months/12:l.months);
   let err='';
-  const draft=()=>{const m=Math.round((parseAmt(st.term)||0)*(st.termUnit==='y'?12:1));return {principal:parseAmt(st.principal)||0,rate:parseAmt(st.rate)||0,months:m,start:/^\d{4}-\d{2}$/.test(st.start)?st.start:curYM(),payment:parseAmt(st.payment)||0,day:clamp(Math.round(parseAmt(st.day))||1,1,31),balNow:parseAmt(st.balNow)||0};};
+  const draft=()=>{const m=Math.round((parseAmt(st.term)||0)*(st.termUnit==='y'?12:1));return {principal:parseAmt(st.principal)||0,rate:parseAmt(st.rate)||0,months:m,start:/^\d{4}-\d{2}$/.test(st.start)?st.start:calYM(),payment:parseAmt(st.payment)||0,day:clamp(Math.round(parseAmt(st.day))||1,1,31),balNow:parseAmt(st.balNow)||0};};
   const calcBox=()=>{const d=draft();if(!(d.principal>0&&d.months>0)) return '';const i=loanInfo(d);
     return `<div class="calc"><div class="kv"><span>${esc(t('calcPayment'))}</span><b>${money(i.pmt)}</b></div>
       <div class="kv"><span>${esc(t('totalInterest'))}</span><b>${money(i.totalInterest,{dec:false})}</b></div>
@@ -1567,21 +1598,21 @@ function loanSheet(l){
         if(!(d.months>0)){err=t('needTerm');return api.render();}
         const data={kind:st.kind,name:st.name.trim(),...d,autoTx:st.autoTx};
         const balAt=x=>{if(+x.balNow>0) x.balMade=madeNow(x,loanParams(x).n);else delete x.balMade;};
-        if(isNew){const nl={id:uid(),trackFrom:curYM(),...data};balAt(nl);S.loans.push(nl);}
+        if(isNew){const nl={id:uid(),trackFrom:calYM(),...data};balAt(nl);S.loans.push(nl);}
         else{
           const wasAuto=!!l.autoTx;
           const shown=loanInfo(l).bal,balEdited=Math.abs((+d.balNow||0)-(+l.balNow||0))>0.005||(d.balNow>0&&l.balMade==null);
           Object.assign(l,data);
           if(balEdited) balAt(l);else if(+l.balNow>0&&Math.abs(loanInfo(l).bal-shown)>0.5){l.balNow=round2(shown);l.balMade=madeNow(l,loanParams(l).n);}
-          const cm=curYM();const cur=S.tx.find(x=>x.loanId===l.id&&x.date.startsWith(cm));
-          if(cur){if(!l.autoTx){S.tx=S.tx.filter(x=>x!==cur);delete S.gen[`l:${l.id}:${cm}`];}else Object.assign(cur,{amount:loanInfo(l).pmt,cat:loanCat(l),note:l.name,date:`${cm}-${pad(Math.min(l.day,dim(cm)))}`});}
-          if(l.autoTx&&!wasAuto) l.trackFrom=cm;
+          const cm=curYM();const cur=S.tx.find(x=>x.loanId===l.id&&perOf(x.date)===cm);
+          if(cur){const cym=cur.date.slice(0,7);if(!l.autoTx){S.tx=S.tx.filter(x=>x!==cur);delete S.gen[`l:${l.id}:${cym}`];}else Object.assign(cur,{amount:loanInfo(l).pmt,cat:loanCat(l),note:l.name,date:`${cym}-${pad(Math.min(l.day,dim(cym)))}`});}
+          if(l.autoTx&&!wasAuto) l.trackFrom=calYM();
         }
         materialize();save();api.close();render();toast(t('savedOk'));
       }
       else if(a==='del'){
         if(!await confirmBox(t('delLoanQ'),t('delete'))) return;
-        const cm=curYM();S.tx=S.tx.filter(x=>!(x.loanId===l.id&&x.date>=`${cm}-01`));
+        const cm=curYM();S.tx=S.tx.filter(x=>!(x.loanId===l.id&&x.date>=perRange(cm).from));
         S.loans=S.loans.filter(x=>x!==l);save();api.close();render();toast(t('deleted'));
       }
     }});
