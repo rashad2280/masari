@@ -375,7 +375,7 @@ input[type="date"].inp,input[type="month"].inp{display:flex;align-items:center;t
    All data lives in this device's localStorage. Nothing leaves the phone.
    ===================================================================== */
 const KEY = 'masari.v1';
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.2.1';
 
 /* ---------- i18n ---------- */
 const I18N = {
@@ -437,6 +437,7 @@ ar:{
   curBalance:'الرصيد الحالي', asOf:'بتاريخ', updateBal:'تحديث الرصيد', updatedAt:d=>`محدّث لـ ${d}`, sinceLast:'عن التحديث السابق',
   accHint:'انسخ الرصيد من تطبيق شركة الاستثمار. ما بينحسب بمصاري الشهر، بس بمجموع التوفير.', accNamePh:'مثلاً: صندوق التقاعد',
   picLiquid:'توفير متاح', picLong:'تقاعد، جيمل وهشتلموت', delAccQ:'تحذف الصندوق؟',
+  importSub:'نسخة احتياطية كاملة، أو ملف أرصدة صناديق', mergeQ:n=>`تضيف أو تحدّث ${n} صناديق بالتوفير؟ باقي البيانات ما رح تتغير.`, merged:'الصناديق تحدّثت ✓',
 },
 he:{
   app:'הכסף שלי', home:'ראשי', tx:'תנועות', savings:'חיסכון', loans:'הלוואות', settings:'הגדרות', add:'הוספה',
@@ -496,6 +497,7 @@ he:{
   curBalance:'יתרה נוכחית', asOf:'נכון לתאריך', updateBal:'עדכון יתרה', updatedAt:d=>`מעודכן ל-${d}`, sinceLast:'מהעדכון הקודם',
   accHint:'העתק את היתרה מהאפליקציה של בית ההשקעות. לא נספר בתזרים החודשי, רק בסך החיסכון.', accNamePh:'לדוגמה: פנסיה מקיפה',
   picLiquid:'חיסכון נזיל', picLong:'פנסיה, גמל והשתלמות', delAccQ:'למחוק את הקופה?',
+  importSub:'גיבוי מלא, או קובץ יתרות של קופות', mergeQ:n=>`להוסיף או לעדכן ${n} קופות בחיסכון? שאר הנתונים לא ישתנו.`, merged:'הקופות עודכנו ✓',
 }};
 
 /* ---------- Categories ---------- */
@@ -1010,7 +1012,7 @@ function viewSettings(){
   <div class="group-t">${esc(t('data'))}</div>
   <div class="group">
     <button class="set" data-act="export"><span class="ic">💾</span><span class="tx">${esc(t('exportJson'))}<small>${esc(t('exportJsonSub'))}</small></span></button>
-    <button class="set" data-act="import"><span class="ic">📂</span><span class="tx">${esc(t('importJson'))}</span></button>
+    <button class="set" data-act="import"><span class="ic">📂</span><span class="tx">${esc(t('importJson'))}<small>${esc(t('importSub'))}</small></span></button>
     <button class="set" data-act="csv"><span class="ic">📊</span><span class="tx">${esc(t('exportCsv'))}</span></button>
     <div class="set"><span class="ic">🕒</span><span class="tx">${esc(t('lastBackup'))}</span><span class="end">${esc(lb)}</span></div>
     <div class="set"><span class="ic">🔒</span><span class="tx">${esc(t('storage'))}<small id="persist-state">${esc(t('storageMaybe'))}</small></span></div>
@@ -1495,10 +1497,26 @@ function exportCsv(){
   }
   shareOrDownload(new Blob(['\ufeff'+rows.join('\r\n')],{type:'text/csv'}),`masari-${todayISO()}.csv`);
 }
+/* add or update long-term accounts (pension, gemel…) from a small file, leaving all other data untouched */
+async function mergeAccounts(list){
+  const ok=list.filter(a=>a&&typeof a.name==='string'&&a.name.trim()&&ACC_KINDS.some(k=>k.id===a.kind&&k.id!=='goal')&&+a.balance>=0);
+  if(!ok.length) throw new Error('bad');
+  if(!await confirmBox(t('mergeQ',ok.length),t('yes'),false)) return;
+  for(const a of ok){
+    const name=a.name.trim().slice(0,40),bal=round2(+a.balance),d=/^\d{4}-\d{2}-\d{2}$/.test(a.asOf||'')?a.asOf:todayISO();
+    let g=S.goals.find(x=>isLong(x)&&x.name===name);
+    if(!g){g={id:uid(),kind:a.kind,name,emoji:(ACC_KINDS.find(k=>k.id===a.kind)||{}).e||'🌅',balance:bal,asOf:d,hist:[{d,a:bal}]};S.goals.push(g);continue;}
+    const h=g.hist||(g.hist=[]);const last=h[h.length-1];if(last&&last.d===d) last.a=bal;else if(!last||last.a!==bal||last.d!==d) h.push({d,a:bal});
+    g.kind=a.kind;g.balance=bal;g.asOf=d;
+  }
+  save();ui.view='savings';render();window.scrollTo(0,0);toast(t('merged'));
+}
 $('#file-in').addEventListener('change',async e=>{
   const f=e.target.files&&e.target.files[0];e.target.value='';if(!f) return;
   try{
-    const j=JSON.parse(await f.text());const d=j&&j.data?j.data:j;
+    const j=JSON.parse(await f.text());
+    if(j&&j.app==='masari'&&j.kind==='accounts'&&Array.isArray(j.accounts)){await mergeAccounts(j.accounts);return;}
+    const d=j&&j.data?j.data:j;
     if(!d||!Array.isArray(d.tx)) throw new Error('bad');
     if(!await confirmBox(t('importConfirm'),t('yes'),false)) return;
     const pin=S.settings.pin||null;S=migrate(d);S.settings.pin=pin;S.settings.onboarded=true;materialize();save();render();toast(t('imported'));
