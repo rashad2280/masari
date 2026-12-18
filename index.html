@@ -326,16 +326,36 @@ input[type="date"].inp,input[type="month"].inp{display:flex;align-items:center;t
 .err{color:var(--crit-ink);font-size:13.5px;font-weight:600;min-height:0}
 
 /* ===== Dialog & toast ===== */
-.dialog{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;background:rgba(8,10,20,.45);opacity:0;transition:opacity .2s}
+.dialog{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:24px;background:rgba(8,10,20,.45);opacity:0;transition:opacity .2s}
 .dialog.open{opacity:1}
 .dialog .box{background:var(--card);border-radius:22px;padding:20px;max-width:340px;width:100%;box-shadow:0 20px 60px -10px rgba(0,0,0,.4);transform:scale(.95);transition:transform .2s}
 .dialog.open .box{transform:none}
 .dialog p{margin:0 0 16px;font-size:16px;font-weight:600;line-height:1.5}
-.toast{position:fixed;inset-inline:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:70;max-width:420px;margin:0 auto;background:#1c1e26;color:#fff;border-radius:16px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600;font-size:15px;
+.toast{position:fixed;inset-inline:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:130;max-width:420px;margin:0 auto;background:#1c1e26;color:#fff;border-radius:16px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600;font-size:15px;
   transform:translateY(20px);opacity:0;transition:.25s;pointer-events:none;box-shadow:0 10px 30px -10px rgba(0,0,0,.5)}
 .toast.show{transform:none;opacity:1;pointer-events:auto}
 .toast button{color:#9f9dff;font-weight:800;font-size:15px}
 
+.lock{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;overflow-y:auto;
+  padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 20px)}
+.lock-in{width:100%;max-width:330px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.lock .logo{width:64px;height:64px;border-radius:20px}
+.lock .logo svg{width:34px;height:34px}
+.lock h2{font-size:21px;font-weight:800}
+.lock .sub{color:var(--ink2);font-size:14px;min-height:21px}
+.lock .sub.err{color:var(--crit-ink);font-weight:600}
+.pin-dots{display:flex;gap:16px;direction:ltr;margin:4px 0}
+.pin-dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink3);transition:background .1s}
+.pin-dots i.f{background:var(--brand);border-color:var(--brand)}
+.pin-dots.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.keypad{display:grid;grid-template-columns:repeat(3,74px);gap:14px 24px;direction:ltr;margin-top:8px}
+.key{width:74px;height:74px;border-radius:50%;background:var(--card);box-shadow:var(--shadow);font-size:29px;font-weight:500;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.key:active{background:var(--card2)}
+.key.t{background:transparent;box-shadow:none;font-size:14px;font-weight:700;color:var(--brand-ink)}
+.key.t.del{font-size:24px;color:var(--ink2)}
+.lock .link-btn{color:var(--brand-ink);font-weight:700;font-size:14px;padding:6px 10px}
+.appbar-end{display:flex;gap:8px}
 .fade-in{animation:fade .28s ease}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -355,7 +375,7 @@ input[type="date"].inp,input[type="month"].inp{display:flex;align-items:center;t
    All data lives in this device's localStorage. Nothing leaves the phone.
    ===================================================================== */
 const KEY = 'masari.v1';
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 
 /* ---------- i18n ---------- */
 const I18N = {
@@ -405,6 +425,12 @@ ar:{
   prevMonth:'الشهر السابق', nextMonth:'الشهر الجاي', now:'هالشهر', version:'إصدار',
   privacy:'كل بياناتك محفوظة بس على جهازك — ما في سيرفر وما في حساب.',
   salaryNote:'راتب', rentNote:'أجار البيت',
+  security:'الأمان', pinLock:'قفل برمز PIN', pinOn:'شغّال ✓', pinOff:'مطفي', pinSub:'بيطلب الرمز كل ما تفتح التطبيق، وبعد دقيقة برّاه',
+  pinChange:'تغيير الرمز', pinDisable:'إلغاء القفل', pinLockNow:'اقفل هلأ', pinEnter:'دخّل الرمز', pinNew:'اختار رمز جديد', pinConfirm:'دخّل الرمز مرة ثانية',
+  pinCurrent:'دخّل الرمز الحالي', pinMismatch:'الرمزين مش زي بعض — جرّب كمان مرة', pinWrong:'رمز غلط', pinWait:s=>`محاولات كثير — استنى ${s} ثانية`,
+  pinSet:'القفل شغّال 🔒', pinRemoved:'القفل انلغى', digits4:'رمز من 4 أرقام', digits6:'رمز من 6 أرقام', forgot:'نسيت؟',
+  forgotQ:'ما في طريقة ترجّع الرمز. بتقدر تمسح كل البيانات وتبلّش من جديد، وبعدها ترجّع نسخة احتياطية من الإعدادات. تمسح؟',
+  pinNote:'القفل بيمنع حدا يفتح التطبيق. ملفات النسخ الاحتياطية مش مقفولة — خليها بمكان خاص.', pinUnsupported:'هالمتصفح ما بيدعم القفل',
 },
 he:{
   app:'הכסף שלי', home:'ראשי', tx:'תנועות', savings:'חיסכון', loans:'הלוואות', settings:'הגדרות', add:'הוספה',
@@ -452,6 +478,12 @@ he:{
   prevMonth:'החודש הקודם', nextMonth:'החודש הבא', now:'החודש', version:'גרסה',
   privacy:'כל הנתונים שלך נשמרים רק במכשיר שלך — אין שרת ואין חשבון.',
   salaryNote:'משכורת', rentNote:'שכר דירה',
+  security:'אבטחה', pinLock:'נעילה בקוד PIN', pinOn:'פעיל ✓', pinOff:'כבוי', pinSub:'הקוד יידרש בכל פתיחה ואחרי דקה מחוץ לאפליקציה',
+  pinChange:'שינוי קוד', pinDisable:'ביטול נעילה', pinLockNow:'נעל עכשיו', pinEnter:'הזן קוד', pinNew:'בחר קוד חדש', pinConfirm:'הזן את הקוד שוב',
+  pinCurrent:'הזן את הקוד הנוכחי', pinMismatch:'הקודים לא תואמים — נסה שוב', pinWrong:'קוד שגוי', pinWait:s=>`יותר מדי ניסיונות — המתן ${s} שניות`,
+  pinSet:'הנעילה הופעלה 🔒', pinRemoved:'הנעילה בוטלה', digits4:'קוד בן 4 ספרות', digits6:'קוד בן 6 ספרות', forgot:'שכחת?',
+  forgotQ:'אין דרך לשחזר את הקוד. אפשר למחוק את כל הנתונים ולהתחיל מחדש, ואז לשחזר גיבוי מההגדרות. למחוק?',
+  pinNote:'הנעילה מונעת פתיחה של האפליקציה. קובצי הגיבוי אינם נעולים — שמור אותם במקום פרטי.', pinUnsupported:'הדפדפן לא תומך בנעילה',
 }};
 
 /* ---------- Categories ---------- */
@@ -503,6 +535,7 @@ const ICON = {
   gear: sv('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>'),
   chevR: sv('<path d="m9.5 5.5 6.5 6.5-6.5 6.5"/>'),
   chevL: sv('<path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>'),
+  lock: sv('<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/>'),
   dots: sv('<circle cx="6" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18" cy="12" r="1.3" fill="currentColor"/>'),
   wallet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H17v2.5"/><rect x="4" y="7.5" width="16" height="11.5" rx="2.5"/><circle cx="16" cy="13.2" r="1.3" fill="currentColor"/></svg>',
 };
@@ -665,7 +698,8 @@ function applyTheme(){
    =================================================================== */
 function appbar(title,{gear=true,back=false}={}){
   return `<header class="appbar"><h1>${back?'':`<span class="logo">${ICON.wallet}</span>`}${esc(title)}</h1>
-  ${back?`<button class="icon-btn" data-act="go" data-view="home" aria-label="${esc(t('home'))}">${ICON.chevR}</button>`:gear?`<button class="icon-btn" data-act="go" data-view="settings" aria-label="${esc(t('settings'))}">${ICON.gear}</button>`:''}</header>`;
+  <div class="appbar-end">${!back&&S.settings.pin?`<button class="icon-btn" data-act="lockNow" aria-label="${esc(t('pinLockNow'))}" title="${esc(t('pinLockNow'))}">${ICON.lock}</button>`:''}
+  ${back?`<button class="icon-btn" data-act="go" data-view="home" aria-label="${esc(t('home'))}">${ICON.chevR}</button>`:gear?`<button class="icon-btn" data-act="go" data-view="settings" aria-label="${esc(t('settings'))}">${ICON.gear}</button>`:''}</div></header>`;
 }
 function monthSwitch(){
   const isNow=ui.month===curYM();
@@ -936,6 +970,13 @@ function viewSettings(){
     <div class="set"><span class="ic">💱</span><span class="tx">${esc(t('currency'))}</span><input class="cur-input" id="cur-in" value="${esc(S.settings.cur)}" maxlength="3" aria-label="${esc(t('currency'))}"></div>
     <button class="set" data-act="budgets"><span class="ic">🎯</span><span class="tx">${esc(t('budgetsRow'))}</span><span class="end">${ICON.chevL.replace('<svg','<svg width="18" height="18"')}</span></button>
   </div>
+  <div class="group-t">${esc(t('security'))}</div>
+  <div class="group">${S.settings.pin
+    ?`<div class="set"><span class="ic">🔐</span><span class="tx">${esc(t('pinLock'))}<small>${esc(t('pinSub'))}</small></span><span class="end">${esc(t('pinOn'))}</span></div>
+      <button class="set" data-act="pinChange"><span class="ic">🔢</span><span class="tx">${esc(t('pinChange'))}</span></button>
+      <button class="set" data-act="pinOff"><span class="ic">🔓</span><span class="tx">${esc(t('pinDisable'))}</span></button>`
+    :`<button class="set" data-act="pinSetup"><span class="ic">🔐</span><span class="tx">${esc(t('pinLock'))}<small>${esc(t('pinSub'))}</small></span><span class="end">${esc(t('pinOff'))}</span></button>`}</div>
+  <p class="foot-note" style="padding:0 12px">${esc(t('pinNote'))}</p>
   <div class="group-t">${esc(t('data'))}</div>
   <div class="group">
     <button class="set" data-act="export"><span class="ic">💾</span><span class="tx">${esc(t('exportJson'))}<small>${esc(t('exportJsonSub'))}</small></span></button>
@@ -963,6 +1004,7 @@ function renderTabbar(){
 const VIEWS={home:viewHome,tx:viewTx,savings:viewSavings,loans:viewLoans,settings:viewSettings};
 function render(){
   applyTheme();
+  if(ui.locked) return;
   $('#view').innerHTML=VIEWS[ui.view]();
   renderTabbar();
   if(ui.view==='settings'){
@@ -1279,6 +1321,83 @@ function onboarding(){
 }
 
 /* ===================================================================
+   PIN lock — the PIN is stored only as a salted PBKDF2 hash
+   =================================================================== */
+const toB64=u8=>btoa(String.fromCharCode(...u8));
+const fromB64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const pinSupported=()=>!!(window.crypto&&crypto.subtle&&crypto.getRandomValues);
+async function pinHash(pin,salt){
+  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:fromB64(salt),iterations:120000,hash:'SHA-256'},k,256);
+  return toB64(new Uint8Array(bits));
+}
+async function checkPin(pin){const p=S.settings.pin;if(!p) return true;try{return (await pinHash(pin,p.salt))===p.hash;}catch(e){return false;}}
+async function setPin(pin){const salt=toB64(crypto.getRandomValues(new Uint8Array(16)));S.settings.pin={salt,hash:await pinHash(pin,salt),len:pin.length};save();}
+
+let curPad=null;
+function closePad(){if(!curPad) return;document.removeEventListener('keydown',curPad.onKey);curPad.el.remove();curPad=null;}
+/* opts: title, len, cancel, forgot, lenToggle, limit, onEnter(pin,st) → true (done) | false/string (wrong) | {title,step,err} (next step) */
+function pinPad(opts){
+  closePad();
+  const el=document.createElement('div');el.className='lock';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
+  const st={v:'',len:opts.len||4,title:opts.title,err:'',step:1,busy:false,fails:0,waitUntil:0};
+  const draw=(shake)=>{
+    const corner=opts.forgot?`<button class="key t" dir="rtl" data-k="forgot">${esc(t('forgot'))}</button>`:opts.cancel?`<button class="key t" dir="rtl" data-k="cancel">${esc(t('cancel'))}</button>`:'<span></span>';
+    el.innerHTML=`<div class="lock-in"><span class="logo">${ICON.wallet}</span><h2>${esc(st.title)}</h2>
+      <div class="pin-dots${shake?' shake':''}" role="img" aria-label="${st.v.length}/${st.len}">${Array.from({length:st.len},(_,i)=>`<i class="${i<st.v.length?'f':''}"></i>`).join('')}</div>
+      <div class="sub${st.err?' err':''}">${esc(st.err||'')}</div>
+      <div class="keypad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="key" data-k="${n}">${n}</button>`).join('')}${corner}<button class="key" data-k="0">0</button><button class="key t del" data-k="del" aria-label="⌫">⌫</button></div>
+      ${opts.lenToggle&&st.step===1?`<button class="link-btn" data-k="len">${esc(st.len===4?t('digits6'):t('digits4'))}</button>`:''}</div>`;
+  };
+  const press=async k=>{
+    if(st.busy) return;
+    if(k==='cancel'){closePad();return;}
+    if(k==='forgot'){opts.onForgot&&opts.onForgot();return;}
+    if(k==='len'){st.len=st.len===4?6:4;st.v='';draw();return;}
+    if(Date.now()<st.waitUntil){st.err=t('pinWait',Math.ceil((st.waitUntil-Date.now())/1000));draw();return;}
+    if(k==='del'){st.v=st.v.slice(0,-1);st.err='';draw();return;}
+    if(!/^\d$/.test(k)||st.v.length>=st.len) return;
+    st.v+=k;st.err='';draw();
+    if(st.v.length<st.len) return;
+    st.busy=true;const r=await opts.onEnter(st.v,st);st.busy=false;
+    if(r===true){closePad();return;}
+    if(r&&typeof r==='object'){Object.assign(st,{v:'',err:''},r);draw(!!r.err);return;}
+    st.fails++;st.v='';st.err=typeof r==='string'?r:t('pinWrong');
+    if(opts.limit&&st.fails>=5){st.fails=0;st.waitUntil=Date.now()+30000;st.err=t('pinWait',30);}
+    draw(true);
+  };
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b) press(b.dataset.k);});
+  const onKey=e=>{if(document.querySelector('.dialog')) return;
+    if(/^\d$/.test(e.key)){e.preventDefault();press(e.key);}else if(e.key==='Backspace'){e.preventDefault();press('del');}else if(e.key==='Escape'&&opts.cancel) press('cancel');};
+  document.addEventListener('keydown',onKey);
+  curPad={el,onKey};draw();document.body.append(el);
+}
+function lockApp(){
+  if(!S.settings.pin) return;
+  closeSheet(true);ui.locked=true;$('#view').innerHTML='';$('#tabbar').innerHTML='';
+  pinPad({title:t('pinEnter'),len:S.settings.pin.len||4,forgot:true,limit:true,
+    onEnter:async v=>{if(await checkPin(v)){ui.locked=false;ui.hiddenAt=0;render();return true;}return false;},
+    onForgot:async()=>{
+      if(!await confirmBox(t('forgotQ'),t('erase'))) return;
+      const lang=S.settings.lang;S=defaults();S.settings.lang=lang;save();ui.locked=false;closePad();ui.month=curYM();go('home');onboarding();
+    }});
+}
+function setupPin(){
+  if(!pinSupported()) return toast(t('pinUnsupported'));
+  let first='';
+  pinPad({title:t('pinNew'),len:4,cancel:true,lenToggle:true,
+    onEnter:async v=>{
+      if(!first){first=v;return {title:t('pinConfirm'),step:2};}
+      if(v!==first){first='';return {title:t('pinNew'),step:1,err:t('pinMismatch')};}
+      await setPin(v);render();toast(t('pinSet'));return true;
+    }});
+}
+function verifyPin(then){
+  pinPad({title:t('pinCurrent'),len:S.settings.pin.len||4,cancel:true,limit:true,
+    onEnter:async v=>{if(await checkPin(v)){setTimeout(then,0);return true;}return false;}});
+}
+
+/* ===================================================================
    Backup / export
    =================================================================== */
 async function shareOrDownload(blob,name){
@@ -1309,7 +1428,7 @@ $('#file-in').addEventListener('change',async e=>{
     const j=JSON.parse(await f.text());const d=j&&j.data?j.data:j;
     if(!d||!Array.isArray(d.tx)) throw new Error('bad');
     if(!await confirmBox(t('importConfirm'),t('yes'),false)) return;
-    S=migrate(d);S.settings.onboarded=true;materialize();save();render();toast(t('imported'));
+    const pin=S.settings.pin||null;S=migrate(d);S.settings.pin=pin;S.settings.onboarded=true;materialize();save();render();toast(t('imported'));
   }catch(err){toast(t('importBad'));}
 });
 
@@ -1350,6 +1469,10 @@ document.addEventListener('click',async e=>{
     case 'nagLater': S.settings.nagUntil=Date.now()+7*864e5;save();render();break;
     case 'import': $('#file-in').click();break;
     case 'csv': exportCsv();break;
+    case 'lockNow': lockApp();break;
+    case 'pinSetup': setupPin();break;
+    case 'pinChange': verifyPin(setupPin);break;
+    case 'pinOff': verifyPin(()=>{S.settings.pin=null;save();render();toast(t('pinRemoved'));});break;
     case 'reset':
       if(await confirmBox(t('resetConfirm'),t('erase'))){const lang=S.settings.lang;S=defaults();S.settings.lang=lang;save();ui.month=curYM();go('home');onboarding();}
       break;
@@ -1359,17 +1482,20 @@ document.addEventListener('click',async e=>{
 /* keep auto entries current when the app comes back to the foreground (e.g. a new month started) */
 let lastYM=curYM();
 document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState!=='visible'||curSheet) return;
+  if(document.visibilityState==='hidden'){ui.hiddenAt=Date.now();return;}
+  if(ui.locked) return;
+  if(S.settings.pin&&ui.hiddenAt&&Date.now()-ui.hiddenAt>60000){lockApp();return;}
+  if(curSheet) return;
   const changed=materialize();const now=curYM();
   if(now!==lastYM){if(ui.month===lastYM) ui.month=now;lastYM=now;render();}
   else if(changed) render();
 });
-window.addEventListener('storage',e=>{if(e.key===KEY){S=load();render();}});
+window.addEventListener('storage',e=>{if(e.key===KEY){const wasPin=!!S.settings.pin;S=load();if(S.settings.pin&&!wasPin&&!ui.locked) lockApp();else render();}});
 
 /* ---------- Boot ---------- */
 materialize();
-render();
-if(!S.settings.onboarded&&!S.tx.length&&!S.recurring.length) setTimeout(onboarding,350);
+if(S.settings.pin) lockApp();else render();
+if(!ui.locked&&!S.settings.onboarded&&!S.tx.length&&!S.recurring.length) setTimeout(onboarding,350);
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
   window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
